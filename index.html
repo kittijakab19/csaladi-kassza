@@ -392,8 +392,8 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
 .balbox .spend b{color:var(--ink);font-size:15px}
 .balbox .mlbl{font-size:12px;color:var(--muted)}
 .who{flex:none;margin-right:8px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.who[data-w="a"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent);background:var(--accent-soft)}
-.who[data-w="b"]{border-color:color-mix(in srgb,var(--kid) 55%,var(--line));color:var(--kid);background:color-mix(in srgb,var(--kid) 10%,var(--surface))}
+.who[data-w="b"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent);background:var(--accent-soft)}
+.who[data-w="a"]{border-color:color-mix(in srgb,var(--kid) 55%,var(--line));color:var(--kid);background:color-mix(in srgb,var(--kid) 10%,var(--surface))}
 .who.own{height:26px;font-size:12px;margin:0}
 .pool{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
 .pool b{color:var(--ink)} .pool b.o{color:var(--orange-ink)}
@@ -412,6 +412,7 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
 .ppl-split{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .ppl-split .ghost{height:28px;padding:0 12px;font-size:12px}
 .ppl-split .ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ppl-t thead th:nth-child(2) input{color:var(--kid)} .ppl-t thead th:nth-child(3) input{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -864,7 +865,8 @@ window.__KASSZA_BOOT=function(){
   function freshState(){const b=blank();b.baba=sampleBaba();b.csok=sampleCsok();b.wek=sampleWek();b.layout=LAYOUT0();b.port={blocks:[{id:'b1',name:'Megtakarítások',type:'sav',c:'#4C7BD9',rows:[]},{id:'b2',name:'Befektetések',type:'inv',c:'#2BA59B',rows:[]}]};return b}
   let state=load()||(window.__KASSZA_FRESH?freshState():sample());
   (function addPersonalBlocks(){
-    const P=state.people||(state.people={a:'Kitti',b:'Társ',split:'ratio'});
+    const P=state.people||(state.people={a:'Kitti',b:'Szilárd',split:'ratio'});
+    if(P.b==='Társ')P.b='Szilárd';
     if(P.blocksAdded||!Array.isArray(state.layout))return;
     ['b','a'].forEach(w=>{const id='own'+w;if(!state.layout.some(x=>x.id===id)){state.layout.unshift({id,name:'',kind:'exp',owner:w});Object.values(state.months).forEach(m=>{if(!m[id])m[id]=[]})}});
     P.blocksAdded=true;
@@ -881,7 +883,7 @@ window.__KASSZA_BOOT=function(){
     lay().forEach(b=>{state.months[k][b.id]=cp(from[b.id])});
   }
   const cur=()=>state.months[state.sel];
-  const PPL=()=>state.people||(state.people={a:'Kitti',b:'Társ',split:'ratio'});
+  const PPL=()=>state.people||(state.people={a:'Kitti',b:'Szilárd',split:'ratio'});
   const pname=w=>(PPL()[w]||'').trim()||(w==='a'?'1. fő':'2. fő');
   const ownerOf=b=>b.owner||'k';
   const bname=b=>(b.name||'').trim()||(b.owner&&b.owner!=='k'?pname(b.owner)+' saját kiadásai':'Névtelen blokk');
