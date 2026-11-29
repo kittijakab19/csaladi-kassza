@@ -455,6 +455,9 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 .keretbox small{grid-column:1/-1;text-align:right;font-size:12px;color:var(--orange-ink)}
 .keretbox small.over{color:var(--bad);font-weight:700}
 .keretbox input.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.pmarad{border-top:0;padding-top:4px}
+.pm .big{font-size:clamp(28px,3vw,40px)}
+.more-body{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -583,7 +586,11 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 
     <aside class="panel summary" aria-labelledby="h-sum"><div class="summary-inner">
       <h2 id="h-sum">Hó végén marad</h2>
-      <div class="bal2">
+      <div class="pmarad">
+        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCA">0 Ft</b></span></div>
+        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCB">0 Ft</b></span></div>
+      </div>
+      <div class="bal2" hidden>
         <div class="balbox plan"><span class="lbl">Tervezett</span><span class="spend num"><span>Kiadás összesen</span><b id="spendPlan">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
         <div class="balbox act"><span class="lbl">Tényleges</span><span class="spend num"><span>Kiadás összesen</span><b id="spendAct">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balance">0 Ft</span><span class="sub" id="balanceSub">a beírt tényleges összegekből</span></div>
       </div>
@@ -593,13 +600,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
         <small id="keretHalf"></small>
       </div>
       <p class="pool num" id="poolLine"></p>
-      <div class="pmarad">
-        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCA">0 Ft</b></span></div>
-        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCB">0 Ft</b></span></div>
-      </div>
-      <details class="more" id="moreDetails">
-        <summary>Részletek</summary>
-        <div class="more-body">
+      <div class="more-body" id="moreDetails">
       <div><span class="pill" id="ratePill">–</span></div>
       <dl class="kv num" id="sumKv"></dl>
       <div class="group-label">Személyenként</div>
@@ -610,8 +611,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
       <div class="legend num" id="legend"></div>
       <div class="hint" id="hint"></div>
       <p class="note">A „Hó végén marad” a bevételből levonja a kiadásokat, a hiteltörlesztéseket és a megtakarításokat. Ahol már beírtad a tényleges összeget, azzal számol, máshol a tervvel. Az adatok csak ebben a böngészőben maradnak meg.</p>
-        </div>
-      </details>
+      </div>
     </div></aside>
   </div>
   </div>
