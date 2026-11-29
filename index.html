@@ -443,9 +443,18 @@ details.more>summary::before{content:"▸";transition:transform .15s}
 details.more[open]>summary::before{transform:rotate(90deg)}
 .more-body{display:flex;flex-direction:column;gap:14px;margin-top:12px}
 @media (max-width:420px){.pmarad{grid-template-columns:1fr}}
-.panel-head .keret small.over{color:var(--bad);font-weight:700}
-.panel-head .keret input.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+.keretbox small.over{color:var(--bad);font-weight:700}
+.keretbox input.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
 .pool .warnline{color:var(--bad);font-weight:600}
+.keretbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.keretbox label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--orange-ink)}
+.keretbox .suffix{position:relative;display:block;max-width:200px;justify-self:end;width:100%}
+.keretbox input{font:inherit;font-size:16px;font-weight:700;text-align:right;width:100%;padding:7px 34px 7px 12px;border:1px solid color-mix(in srgb,var(--orange) 55%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--orange) 8%,var(--surface));color:var(--ink)}
+.keretbox input:focus{outline:2px solid var(--orange);outline-offset:1px}
+.keretbox .suffix>span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.keretbox small{grid-column:1/-1;text-align:right;font-size:12px;color:var(--orange-ink)}
+.keretbox small.over{color:var(--bad);font-weight:700}
+.keretbox input.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
 </style>
 </head>
 <body>
@@ -550,7 +559,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
       </section>
 
       <section class="panel" aria-labelledby="h-exp">
-        <div class="panel-head"><h2 id="h-exp">Közös kiadások</h2><label class="keret" title="Ennyit tesztek a közösbe ebben a hónapban, fele-fele arányban"><span>Erre szánunk</span><span class="suffix"><input type="number" inputmode="numeric" min="0" step="10000" id="keretIn" placeholder="0"><span>Ft</span></span><small id="keretHalf"></small></label><span class="tot num" id="expTotal">0 Ft</span></div>
+        <div class="panel-head"><h2 id="h-exp">Közös kiadások</h2><span class="tot num" id="expTotal">0 Ft</span></div>
         <div class="tablewrap"><table>
           <thead><tr><th>Megnevezés</th><th class="c-plan">Terv</th><th class="c-act">Tény</th><th class="c-diff">Eltérés</th><th class="c-del"></th></tr></thead>
           <tbody id="expRows"></tbody>
@@ -578,11 +587,16 @@ details.more[open]>summary::before{transform:rotate(90deg)}
         <div class="balbox plan"><span class="lbl">Tervezett</span><span class="spend num"><span>Kiadás összesen</span><b id="spendPlan">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
         <div class="balbox act"><span class="lbl">Tényleges</span><span class="spend num"><span>Kiadás összesen</span><b id="spendAct">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balance">0 Ft</span><span class="sub" id="balanceSub">a beírt tényleges összegekből</span></div>
       </div>
+      <div class="keretbox">
+        <label for="keretIn">Közösre szánunk</label>
+        <span class="suffix"><input type="number" inputmode="numeric" min="0" step="10000" id="keretIn" placeholder="0"><span>Ft</span></span>
+        <small id="keretHalf"></small>
+      </div>
+      <p class="pool num" id="poolLine"></p>
       <div class="pmarad">
         <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCA">0 Ft</b></span></div>
         <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCB">0 Ft</b></span></div>
       </div>
-      <p class="pool num" id="poolLine"></p>
       <details class="more" id="moreDetails">
         <summary>Részletek</summary>
         <div class="more-body">
