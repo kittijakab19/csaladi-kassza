@@ -937,7 +937,7 @@ window.__KASSZA_BOOT=function(){
       const bp=$('balancePlan');bp.textContent=(planBal>0?'+':'')+ft(planBal);bp.className='big num';
       $('spendPlan').textContent=ft(inc-planBal);$('spendAct').textContent=ft(inc-bal);
       const filled=outs.filter(has).length,missing=outs.filter(r=>!has(r)&&(+r.plan||0)>0).length;
-      $('balanceSub').textContent=!filled?'még nincs beírt tényleges összeg, ezért a tervvel számol':missing?`a beírt tényekből; ${missing} tételnél még a tervvel számol`:'a beírt tényleges összegekből';
+      $('balanceSub').textContent=!filled?'még nincs beírt tényleges összeg, ezért a tervvel számol':missing?`${missing} tételnél még a tervvel számol`:'a beírt tényleges összegekből';
     }
     const pill=$('ratePill'),rate=inc>0?sav/inc*100:0;
     if(inc<=0){pill.textContent='Add meg a bevételeket';pill.className='pill warn'}
