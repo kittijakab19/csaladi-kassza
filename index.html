@@ -383,6 +383,8 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
 .balbox .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .balbox .big{font-size:clamp(24px,2.6vw,34px);white-space:nowrap}
 .balbox .sub{font-size:12px;color:var(--muted)}
+.balbox.plan{border-color:color-mix(in srgb,var(--orange) 55%,var(--line));background:color-mix(in srgb,var(--orange) 12%,var(--surface))}
+.balbox.plan .big{color:var(--orange-ink)}
 @media (max-width:420px){.bal2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -513,7 +515,7 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
     <aside class="panel summary" aria-labelledby="h-sum"><div class="summary-inner">
       <h2 id="h-sum">Hó végén marad</h2>
       <div class="bal2">
-        <div class="balbox"><span class="lbl">Tervezett</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
+        <div class="balbox plan"><span class="lbl">Tervezett</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
         <div class="balbox act"><span class="lbl">Tényleges</span><span class="big num" id="balance">0 Ft</span><span class="sub" id="balanceSub">a beírt tényleges összegekből</span></div>
       </div>
       <div><span class="pill" id="ratePill">–</span></div>
@@ -927,7 +929,7 @@ window.__KASSZA_BOOT=function(){
     {
       const outs=[...mo.exp,...lay().flatMap(x=>mo[x.id]||[])];
       const planBal=inc-outs.reduce((t,r)=>t+(+r.plan||0),0);
-      const bp=$('balancePlan');bp.textContent=(planBal>0?'+':'')+ft(planBal);bp.className='big num '+(planBal>0?'pos':planBal<0?'neg':'');
+      const bp=$('balancePlan');bp.textContent=(planBal>0?'+':'')+ft(planBal);bp.className='big num';
       const filled=outs.filter(has).length,missing=outs.filter(r=>!has(r)&&(+r.plan||0)>0).length;
       $('balanceSub').textContent=!filled?'még nincs beírt tényleges összeg, ezért a tervvel számol':missing?`a beírt tényekből; ${missing} tételnél még a tervvel számol`:'a beírt tényleges összegekből';
     }
