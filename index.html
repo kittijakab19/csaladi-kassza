@@ -413,6 +413,20 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
 .ppl-split .ghost{height:28px;padding:0 12px;font-size:12px}
 .ppl-split .ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .ppl-t thead th:nth-child(2) input{color:var(--kid)} .ppl-t thead th:nth-child(3) input{color:var(--accent)}
+.fixrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:8px}
+.fixrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);flex:1 1 130px}
+.fixrow .suffix{position:relative;display:block}
+.fixrow input{font:inherit;font-weight:600;text-align:right;width:100%;padding:7px 34px 7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink)}
+.fixrow .suffix>span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.fixrow #fixLblA{color:var(--kid)} .fixrow #fixLblB{color:var(--accent)}
+.fixrow .note{flex-basis:100%}
+.pool b.pos{color:var(--good)} .pool b.neg{color:var(--bad)}
+.panel-head .keret{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:14px;font-size:12px;font-weight:600;color:var(--muted);flex-wrap:wrap}
+.panel-head .keret .suffix{position:relative;display:block}
+.panel-head .keret input{font:inherit;font-size:14px;font-weight:600;text-align:right;width:130px;padding:6px 32px 6px 10px;border:1px solid color-mix(in srgb,var(--orange) 55%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--orange) 8%,var(--surface));color:var(--ink)}
+.panel-head .keret input:focus{outline:2px solid var(--orange);outline-offset:1px}
+.panel-head .keret .suffix>span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.panel-head .keret small{font-weight:500;color:var(--orange-ink)}
 </style>
 </head>
 <body>
@@ -517,7 +531,7 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
       </section>
 
       <section class="panel" aria-labelledby="h-exp">
-        <div class="panel-head"><h2 id="h-exp">Közös kiadások</h2><span class="tot num" id="expTotal">0 Ft</span></div>
+        <div class="panel-head"><h2 id="h-exp">Közös kiadások</h2><label class="keret" title="Ennyit tesztek a közösbe ebben a hónapban, fele-fele arányban"><span>Erre szánunk</span><span class="suffix"><input type="number" inputmode="numeric" min="0" step="10000" id="keretIn" placeholder="0"><span>Ft</span></span><small id="keretHalf"></small></label><span class="tot num" id="expTotal">0 Ft</span></div>
         <div class="tablewrap"><table>
           <thead><tr><th>Megnevezés</th><th class="c-plan">Terv</th><th class="c-act">Tény</th><th class="c-diff">Eltérés</th><th class="c-del"></th></tr></thead>
           <tbody id="expRows"></tbody>
@@ -551,7 +565,8 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
       <div class="ppl">
         <p class="pool num" id="poolLine"></p>
         <table class="ppl-t num"><thead><tr><th></th><th><input type="text" id="pplA" aria-label="Első személy neve" spellcheck="false"></th><th><input type="text" id="pplB" aria-label="Második személy neve" spellcheck="false"></th></tr></thead><tbody id="pplBody"></tbody></table>
-        <div class="ppl-split"><span class="note">A közöst így osztjuk:</span><button type="button" class="ghost" data-s="ratio" id="splitRatio">Jövedelem arányában</button><button type="button" class="ghost" data-s="half">50–50%</button></div>
+        <div class="ppl-split"><span class="note">A közöst így osztjuk:</span><button type="button" class="ghost" data-s="ratio" id="splitRatio">Jövedelem arányában</button><button type="button" class="ghost" data-s="half">50–50%</button><button type="button" class="ghost" data-s="fixed">Fix összeg</button></div>
+        <div class="fixrow" id="fixRow" hidden><label><span id="fixLblA">Kitti</span><span class="suffix"><input type="number" inputmode="numeric" min="0" step="1000" id="fixA" placeholder="0"><span>Ft</span></span></label><label><span id="fixLblB">Szilárd</span><span class="suffix"><input type="number" inputmode="numeric" min="0" step="1000" id="fixB" placeholder="0"><span>Ft</span></span></label><span class="note">Ennyit tesztek be a közösbe ebben a hónapban.</span></div>
         <p class="note">A bevételek és a blokkok címkéjére kattintva állíthatod be, kié: 1. fő, 2. fő vagy közös.</p>
       </div>
       <div class="group-label">Kiadások megoszlása</div>
@@ -879,7 +894,7 @@ window.__KASSZA_BOOT=function(){
     const src=keys.filter(x=>x<k).pop()||keys[0];
     const from=src?state.months[src]:blank().months[thisKey];
     const cp=a=>(a||[]).map(r=>({id:++uid,n:r.n,plan:r.plan,act:null,c:r.c,who:r.who}));
-    state.months[k]={inc:cp(from.inc),exp:cp(from.exp)};
+    state.months[k]={inc:cp(from.inc),exp:cp(from.exp)};if(from.pool)state.months[k].pool={a:from.pool.a,b:from.pool.b};
     lay().forEach(b=>{state.months[k][b.id]=cp(from[b.id])});
   }
   const cur=()=>state.months[state.sel];
@@ -990,8 +1005,19 @@ window.__KASSZA_BOOT=function(){
       lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);out[o].pl+=l.reduce((t,r)=>t+(+r.plan||0),0);out[o].ef+=T.tot(l)});
       const ownInc=inc.a+inc.b,shA=P.split==='half'?0.5:(ownInc>0?inc.a/ownInc:0.5),sh={a:shA,b:1-shA};
       const needP=Math.max(0,out.k.pl-inc.k),needE=Math.max(0,out.k.ef-inc.k);
-      $('poolLine').innerHTML=`Közös tételek (kiadások, hitelek, megtakarítás): <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény${inc.k?` · közös bevétel (pl. családi pótlék): ${ft(inc.k)}`:''}<br>A közösbe összesen kell: <b class="o">${ft(needP)}</b>`;
-      const v=w=>{const cP=needP*sh[w],cE=needE*sh[w];return {inc:inc[w],cP,cE,pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
+      const fixed=P.split==='fixed',pool=mo.pool||(mo.pool={a:0,b:0}),fx={a:+pool.a||0,b:+pool.b||0};
+      $('fixRow').hidden=!fixed;$('fixLblA').textContent=pname('a');$('fixLblB').textContent=pname('b');
+      if(document.activeElement!==$('fixA'))$('fixA').value=fx.a||'';
+      if(document.activeElement!==$('fixB'))$('fixB').value=fx.b||'';
+      if(document.activeElement!==$('keretIn'))$('keretIn').value=fixed&&(fx.a+fx.b)?(fx.a+fx.b):'';
+      $('keretHalf').textContent=fixed&&(fx.a+fx.b)?(Math.abs(fx.a-fx.b)<1?`fele-fele: ${ft(fx.a)}`:`${pname('a')} ${ft(fx.a)} · ${pname('b')} ${ft(fx.b)}`):'fele-fele osztjuk';
+      if(!fixed)$('poolLine').innerHTML=`Közös tételek (kiadások, hitelek, megtakarítás): <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény${inc.k?` · közös bevétel (pl. családi pótlék): ${ft(inc.k)}`:''}<br>A közösbe összesen kell: <b class="o">${ft(needP)}</b>`;
+      else{
+        const inPool=fx.a+fx.b+inc.k,lp=inPool-out.k.pl,le=inPool-out.k.ef;
+        const st=(x,lbl)=>x>=0?`<b class="pos">+${ft(x)}</b> marad a közösben (${lbl})`:`<b class="neg">${ft(-x)}</b> hiányzik (${lbl})`;
+        $('poolLine').innerHTML=`A közösbe tesztek: <b>${ft(fx.a+fx.b)}</b>${inc.k?` + közös bevétel ${ft(inc.k)}`:''} · közös tételek: <b>${ft(out.k.pl)}</b> terv, <b>${ft(out.k.ef)}</b> tény<br>${st(lp,'terv')} · ${st(le,'tény')}`;
+      }
+      const v=w=>{const cP=fixed?fx[w]:needP*sh[w],cE=fixed?fx[w]:needE*sh[w];return {inc:inc[w],cP,cE,pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
       const A=v('a'),B=v('b'),sg=x=>(x>0?'+':'')+ft(x),cl=x=>x<0?'neg':'pos';
       const row=(l,a,b,c)=>`<tr class="${c||''}"><th>${l}</th><td>${a}</td><td>${b}</td></tr>`;
       $('pplBody').innerHTML=
@@ -1004,7 +1030,7 @@ window.__KASSZA_BOOT=function(){
       if(document.activeElement!==$('pplA'))$('pplA').value=pname('a');
       if(document.activeElement!==$('pplB'))$('pplB').value=pname('b');
       document.querySelectorAll('.ppl-split [data-s]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.s===(P.split||'ratio'))));
-      $('splitRatio').textContent=P.split==='half'?'Jövedelem arányában':`Jövedelem arányában (${fmt.format(shA*100)}–${fmt.format(100-shA*100)}%)`;
+      $('splitRatio').textContent=P.split!=='ratio'&&P.split?'Jövedelem arányában':`Jövedelem arányában (${fmt.format(shA*100)}–${fmt.format(100-shA*100)}%)`;
     }
     const pill=$('ratePill'),rate=inc>0?sav/inc*100:0;
     if(inc<=0){pill.textContent='Add meg a bevételeket';pill.className='pill warn'}
@@ -2055,7 +2081,9 @@ window.__KASSZA_BOOT=function(){
   });
   $('pplA').addEventListener('input',e=>{PPL().a=e.target.value;state.example=false;save();renderRows();calc()});
   $('pplB').addEventListener('input',e=>{PPL().b=e.target.value;state.example=false;save();renderRows();calc()});
-  document.querySelectorAll('.ppl-split [data-s]').forEach(btn=>btn.addEventListener('click',()=>{PPL().split=btn.dataset.s;touch()}));
+  document.querySelectorAll('.ppl-split [data-s]').forEach(btn=>btn.addEventListener('click',()=>{PPL().split=btn.dataset.s;touch();if(btn.dataset.s==='fixed')$('fixA').focus()}));
+  $('keretIn').addEventListener('input',e=>{const v=Math.max(0,parseFloat(e.target.value)||0),mo=cur();mo.pool={a:v/2,b:v/2};PPL().split='fixed';touch()});
+  ['a','b'].forEach(w=>$(w==='a'?'fixA':'fixB').addEventListener('input',e=>{const mo=cur();mo.pool=mo.pool||{a:0,b:0};mo.pool[w]=Math.max(0,parseFloat(e.target.value)||0);touch()}));
   renderRows();calc();route();
 };
 </script>
