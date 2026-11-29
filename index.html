@@ -391,6 +391,27 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
 .balbox .spend{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);padding:4px 0 6px;border-bottom:1px solid var(--line);margin:4px 0 6px}
 .balbox .spend b{color:var(--ink);font-size:15px}
 .balbox .mlbl{font-size:12px;color:var(--muted)}
+.who{flex:none;margin-right:8px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.who[data-w="a"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent);background:var(--accent-soft)}
+.who[data-w="b"]{border-color:color-mix(in srgb,var(--kid) 55%,var(--line));color:var(--kid);background:color-mix(in srgb,var(--kid) 10%,var(--surface))}
+.who.own{height:26px;font-size:12px;margin:0}
+.pool{margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.6}
+.pool b{color:var(--ink)} .pool b.o{color:var(--orange-ink)}
+.ppl-t{width:100%;border-collapse:collapse;min-width:0;font-size:13.5px}
+.ppl-t th,.ppl-t td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.ppl-t tbody th,.ppl-t thead th{text-transform:none;letter-spacing:normal;font-size:13px;background:none}
+.ppl-t tbody th{text-align:left;font-weight:500;color:var(--muted);padding-left:0!important}
+.ppl-t thead th:first-child{padding-left:0!important}
+.ppl-t input{font:inherit;font-weight:700;text-align:right;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:6px;width:100%;color:var(--ink)}
+.ppl-t input:hover{border-color:var(--line)}
+.ppl-t input:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.ppl-t tr.pool td b{color:var(--orange-ink)}
+.ppl-t tr.rem td{font-size:16px}
+.ppl-t tr.rem:last-child td,.ppl-t tr.rem:last-child th{border-bottom:0}
+.ppl-t b.o{color:var(--orange-ink)} .ppl-t b.pos{color:var(--good)} .ppl-t b.neg{color:var(--bad)}
+.ppl-split{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ppl-split .ghost{height:28px;padding:0 12px;font-size:12px}
+.ppl-split .ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 </style>
 </head>
 <body>
@@ -495,7 +516,7 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
       </section>
 
       <section class="panel" aria-labelledby="h-exp">
-        <div class="panel-head"><h2 id="h-exp">Kiadások</h2><span class="tot num" id="expTotal">0 Ft</span></div>
+        <div class="panel-head"><h2 id="h-exp">Közös kiadások</h2><span class="tot num" id="expTotal">0 Ft</span></div>
         <div class="tablewrap"><table>
           <thead><tr><th>Megnevezés</th><th class="c-plan">Terv</th><th class="c-act">Tény</th><th class="c-diff">Eltérés</th><th class="c-del"></th></tr></thead>
           <tbody id="expRows"></tbody>
@@ -525,6 +546,13 @@ tr.subrow.grp td,tr.noterow.grp td{padding-left:calc(26px + var(--depth,0) * 14p
       </div>
       <div><span class="pill" id="ratePill">–</span></div>
       <dl class="kv num" id="sumKv"></dl>
+      <div class="group-label">Közös kassza</div>
+      <div class="ppl">
+        <p class="pool num" id="poolLine"></p>
+        <table class="ppl-t num"><thead><tr><th></th><th><input type="text" id="pplA" aria-label="Első személy neve" spellcheck="false"></th><th><input type="text" id="pplB" aria-label="Második személy neve" spellcheck="false"></th></tr></thead><tbody id="pplBody"></tbody></table>
+        <div class="ppl-split"><span class="note">A közöst így osztjuk:</span><button type="button" class="ghost" data-s="ratio" id="splitRatio">Jövedelem arányában</button><button type="button" class="ghost" data-s="half">50–50%</button></div>
+        <p class="note">A bevételek és a blokkok címkéjére kattintva állíthatod be, kié: 1. fő, 2. fő vagy közös.</p>
+      </div>
       <div class="group-label">Kiadások megoszlása</div>
       <div class="bar" id="bar" role="img" aria-label="Kiadások megoszlása"></div>
       <div class="legend num" id="legend"></div>
@@ -835,6 +863,12 @@ window.__KASSZA_BOOT=function(){
 
   function freshState(){const b=blank();b.baba=sampleBaba();b.csok=sampleCsok();b.wek=sampleWek();b.layout=LAYOUT0();b.port={blocks:[{id:'b1',name:'Megtakarítások',type:'sav',c:'#4C7BD9',rows:[]},{id:'b2',name:'Befektetések',type:'inv',c:'#2BA59B',rows:[]}]};return b}
   let state=load()||(window.__KASSZA_FRESH?freshState():sample());
+  (function addPersonalBlocks(){
+    const P=state.people||(state.people={a:'Kitti',b:'Társ',split:'ratio'});
+    if(P.blocksAdded||!Array.isArray(state.layout))return;
+    ['b','a'].forEach(w=>{const id='own'+w;if(!state.layout.some(x=>x.id===id)){state.layout.unshift({id,name:'',kind:'exp',owner:w});Object.values(state.months).forEach(m=>{if(!m[id])m[id]=[]})}});
+    P.blocksAdded=true;
+  })();
   if(!state.months[state.sel]) state.sel=Object.keys(state.months).sort().pop()||thisKey;
 
   function ensure(k){
@@ -842,11 +876,16 @@ window.__KASSZA_BOOT=function(){
     const keys=Object.keys(state.months).sort();
     const src=keys.filter(x=>x<k).pop()||keys[0];
     const from=src?state.months[src]:blank().months[thisKey];
-    const cp=a=>(a||[]).map(r=>({id:++uid,n:r.n,plan:r.plan,act:null}));
+    const cp=a=>(a||[]).map(r=>({id:++uid,n:r.n,plan:r.plan,act:null,c:r.c,who:r.who}));
     state.months[k]={inc:cp(from.inc),exp:cp(from.exp)};
     lay().forEach(b=>{state.months[k][b.id]=cp(from[b.id])});
   }
   const cur=()=>state.months[state.sel];
+  const PPL=()=>state.people||(state.people={a:'Kitti',b:'Társ',split:'ratio'});
+  const pname=w=>(PPL()[w]||'').trim()||(w==='a'?'1. fő':'2. fő');
+  const ownerOf=b=>b.owner||'k';
+  const bname=b=>(b.name||'').trim()||(b.owner&&b.owner!=='k'?pname(b.owner)+' saját kiadásai':'Névtelen blokk');
+  const incWho=(r,i)=>r.who||(i===0?'a':i===1?'b':'k');
   const lay=()=>state.layout;
   const listsOf=(mo,kind)=>lay().filter(b=>b.kind===kind).map(b=>mo[b.id]||(mo[b.id]=[]));
   const allRows=mo=>[...mo.inc,...mo.exp,...lay().flatMap(b=>mo[b.id]||[])];
@@ -878,7 +917,7 @@ window.__KASSZA_BOOT=function(){
     const tr=document.createElement('tr');
     const color=colorOf(r,i,kind);
     const isExp=kind!=='inc';
-    tr.innerHTML=`<td><div class="namecell"><button type="button" class="handle" id="h-${r.id}" aria-label="Sor áthelyezése (húzd, vagy fel/le nyíl)" title="Húzd az áthelyezéshez"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></button><button type="button" class="dot" style="background:${color}" aria-label="Szín választása" title="Szín választása"></button><input type="text" id="${kind}-n-${r.id}" aria-label="Megnevezés" placeholder="Tétel neve"></div></td>
+    tr.innerHTML=`<td><div class="namecell"><button type="button" class="handle" id="h-${r.id}" aria-label="Sor áthelyezése (húzd, vagy fel/le nyíl)" title="Húzd az áthelyezéshez"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></button><button type="button" class="dot" style="background:${color}" aria-label="Szín választása" title="Szín választása"></button>${kind==='inc'?'<button type="button" class="who" aria-label="Kinek a bevétele" title="Kattints: 1. fő / 2. fő / Közös"></button>':''}<input type="text" id="${kind}-n-${r.id}" aria-label="Megnevezés" placeholder="Tétel neve"></div></td>
       <td class="c-plan"><input type="number" inputmode="numeric" min="0" step="1000" id="${kind}-p-${r.id}" aria-label="${isExp?'Tervezett összeg':'Havi összeg'}, Ft" placeholder="0"></td>
       ${isExp?`<td class="c-act"><input type="number" inputmode="numeric" min="0" step="1000" id="${kind}-a-${r.id}" aria-label="Tényleges összeg, Ft" placeholder="–"></td>
       <td class="c-diff"></td>`:''}
@@ -892,6 +931,8 @@ window.__KASSZA_BOOT=function(){
     if(a)a.addEventListener('input',()=>{r.act=a.value===''?null:Math.max(0,parseFloat(a.value)||0);upd();touch()});
     tr.querySelector('.del').addEventListener('click',()=>{list.splice(list.indexOf(r),1);renderRows();touch()});
     sortable(tr,list,r,()=>{list.forEach((x,j)=>{if(!x.c)x.c=colorOf(x,j,kind)})},()=>{renderRows();touch()});
+    {const wb=tr.querySelector('.who');if(wb){const paint=()=>{const w=incWho(r,i);wb.textContent=w==='k'?'Közös':pname(w);wb.dataset.w=w};paint();
+      wb.addEventListener('click',()=>{const w=incWho(r,i);r.who=w==='a'?'b':w==='b'?'k':'a';paint();touch()})}}
     const dot=tr.querySelector('.dot');
     dot.addEventListener('click',e=>{e.stopPropagation();openPicker(dot,r)});
     return tr;
@@ -923,9 +964,9 @@ window.__KASSZA_BOOT=function(){
       const kv=$('sumKv');kv.innerHTML='';
       const line=(label,val)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=ft(val);kv.append(dt,dd)};
       line('Bevétel összesen',inc);
-      line('Kiadás összesen',T.tot(mo.exp));
+      line('Közös kiadások összesen',T.tot(mo.exp));
       lay().forEach(b=>{
-        const lbl=b.id==='loan'?'Hiteltörlesztés összesen':b.id==='sav'?'Megtakarítás összesen':((b.name||'').trim()||'Névtelen blokk')+' összesen';
+        const lbl=b.id==='loan'?'Hiteltörlesztés összesen':b.id==='sav'?'Megtakarítás összesen':bname(b)+' összesen';
         line(lbl,T.tot(mo[b.id]||[]));
       });
     }
@@ -938,6 +979,30 @@ window.__KASSZA_BOOT=function(){
       $('spendPlan').textContent=ft(inc-planBal);$('spendAct').textContent=ft(inc-bal);
       const filled=outs.filter(has).length,missing=outs.filter(r=>!has(r)&&(+r.plan||0)>0).length;
       $('balanceSub').textContent=!filled?'még nincs beírt tényleges összeg, ezért a tervvel számol':missing?`${missing} tételnél még a tervvel számol`:'a beírt tényleges összegekből';
+    }
+    {
+      // közös kassza és személyenként
+      const P=PPL(),inc={a:0,b:0,k:0};
+      mo.inc.forEach((r,i)=>{inc[incWho(r,i)]+=(+r.plan||0)});
+      const out={k:{pl:T.tot?mo.exp.reduce((t,r)=>t+(+r.plan||0),0):0,ef:T.tot(mo.exp)},a:{pl:0,ef:0},b:{pl:0,ef:0}};
+      lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);out[o].pl+=l.reduce((t,r)=>t+(+r.plan||0),0);out[o].ef+=T.tot(l)});
+      const ownInc=inc.a+inc.b,shA=P.split==='half'?0.5:(ownInc>0?inc.a/ownInc:0.5),sh={a:shA,b:1-shA};
+      const needP=Math.max(0,out.k.pl-inc.k),needE=Math.max(0,out.k.ef-inc.k);
+      $('poolLine').innerHTML=`Közös tételek (kiadások, hitelek, megtakarítás): <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény${inc.k?` · közös bevétel (pl. családi pótlék): ${ft(inc.k)}`:''}<br>A közösbe összesen kell: <b class="o">${ft(needP)}</b>`;
+      const v=w=>{const cP=needP*sh[w],cE=needE*sh[w];return {inc:inc[w],cP,cE,pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
+      const A=v('a'),B=v('b'),sg=x=>(x>0?'+':'')+ft(x),cl=x=>x<0?'neg':'pos';
+      const row=(l,a,b,c)=>`<tr class="${c||''}"><th>${l}</th><td>${a}</td><td>${b}</td></tr>`;
+      $('pplBody').innerHTML=
+        row('Bevétel',ft(A.inc),ft(B.inc))+
+        row('A közösbe tesz',`<b>${ft(A.cP)}</b>`,`<b>${ft(B.cP)}</b>`,'pool')+
+        row('Saját kiadás (terv)',ft(A.pl),ft(B.pl))+
+        row('Saját kiadás (tény)',ft(A.ef),ft(B.ef))+
+        row('Marad (terv)',`<b class="o">${sg(A.rp)}</b>`,`<b class="o">${sg(B.rp)}</b>`,'rem')+
+        row('Marad (tény)',`<b class="${cl(A.re)}">${sg(A.re)}</b>`,`<b class="${cl(B.re)}">${sg(B.re)}</b>`,'rem');
+      if(document.activeElement!==$('pplA'))$('pplA').value=pname('a');
+      if(document.activeElement!==$('pplB'))$('pplB').value=pname('b');
+      document.querySelectorAll('.ppl-split [data-s]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.s===(P.split||'ratio'))));
+      $('splitRatio').textContent=P.split==='half'?'Jövedelem arányában':`Jövedelem arányában (${fmt.format(shA*100)}–${fmt.format(100-shA*100)}%)`;
     }
     const pill=$('ratePill'),rate=inc>0?sav/inc*100:0;
     if(inc<=0){pill.textContent='Add meg a bevételeket';pill.className='pill warn'}
@@ -1114,7 +1179,7 @@ window.__KASSZA_BOOT=function(){
     lay().forEach(b=>{
       const list=mo[b.id]||(mo[b.id]=[]);
       const sec=document.createElement('section');sec.className='panel';
-      sec.innerHTML=`<div class="panel-head"><div class="block-title"><input type="text" class="block-name" id="lbn-${b.id}" aria-label="A blokk neve"></div>${b.id==='loan'||b.id==='sav'?`<span class="block-type">${KIND_LABEL[b.kind]}</span>`:''}<span class="tot num">0 Ft</span></div>
+      sec.innerHTML=`<div class="panel-head"><div class="block-title"><input type="text" class="block-name" id="lbn-${b.id}" aria-label="A blokk neve"></div><button type="button" class="who own" data-w="${ownerOf(b)}" title="Kattints: Közös / 1. fő / 2. fő" aria-label="Kié a blokk">${ownerOf(b)==='k'?'Közös':esc(pname(ownerOf(b)))}</button><span class="tot num">0 Ft</span></div>
         <div class="tablewrap"><table>
           <thead><tr><th>Megnevezés</th><th class="c-plan">Terv</th><th class="c-act">Tény</th><th class="c-diff">Eltérés</th><th class="c-del"></th></tr></thead>
           <tbody></tbody>
@@ -1122,7 +1187,8 @@ window.__KASSZA_BOOT=function(){
         </table></div>
         <div class="block-foot"><button class="add" type="button" data-act="add">+ Tétel hozzáadása</button><button class="ghost" type="button" data-act="del">Blokk törlése</button></div>
         <div class="toolbar" data-act="confirm" hidden><span class="pill neg">Biztosan törlöd a(z) „${esc(b.name||'névtelen')}” blokkot? Minden hónapból törlődik a tételeivel együtt.</span><button class="ghost" type="button" data-act="yes">Igen, törlöm</button><button class="ghost" type="button" data-act="no">Mégse</button></div>`;
-      const nm=sec.querySelector('.block-name');nm.value=b.name;
+      const nm=sec.querySelector('.block-name');nm.value=b.name||(b.owner&&b.owner!=='k'?pname(b.owner)+' saját kiadásai':'');
+      sec.querySelector('.who.own').addEventListener('click',()=>{const o=ownerOf(b);b.owner=o==='k'?'a':o==='a'?'b':'k';renderRows();touch()});
       nm.placeholder='Írd be a blokk nevét';
       nm.addEventListener('input',()=>{b.name=nm.value;touch()});
       const tb=sec.querySelector('tbody');
@@ -1937,8 +2003,8 @@ window.__KASSZA_BOOT=function(){
       const p=list.reduce((t,r)=>t+(+r.plan||0),0),f=list.filter(has),a=f.reduce((t,r)=>t+(+r.act||0),0);
       return `<h3>${e(title)}</h3><table><thead><tr><th>Megnevezés</th><th class="n">${kind==='inc'?'Havi összeg':'Terv'}</th>${kind==='inc'?'':'<th class="n">Tény</th><th class="n">Eltérés</th>'}</tr></thead><tbody>${list.map(r=>row(r,kind)).join('')||`<tr><td colspan="4" style="color:#5A6577">Nincs tétel</td></tr>`}</tbody>
         <tfoot><tr><td>Összesen</td><td class="n">${ft(p)}</td>${kind==='inc'?'':`<td class="n">${f.length?ft(a):'–'}</td><td></td>`}</tr></tfoot></table>`};
-    let blocks=table('Bevételek',mo.inc,'inc')+table('Kiadások',mo.exp,'exp');
-    lay().forEach(b=>{blocks+=table(b.name||'Névtelen blokk',mo[b.id]||[],b.kind)});
+    let blocks=table('Bevételek',mo.inc,'inc')+table('Közös kiadások',mo.exp,'exp');
+    lay().forEach(b=>{blocks+=table(bname(b),mo[b.id]||[],b.kind)});
     const rate=inc>0?T.sav/inc*100:0;
     const analysis=[...document.querySelectorAll('#hint .analysis li')].map(li=>`<li>${e(li.textContent)}</li>`).join('');
     const today=new Date().toLocaleDateString('hu-HU');
@@ -1985,6 +2051,9 @@ window.__KASSZA_BOOT=function(){
     }catch(err){alert('Nem sikerült elkészíteni a PDF-et. Ellenőrizd az internetkapcsolatot, és próbáld újra.')}
     finally{holder.remove();btn.disabled=false;btn.textContent=old}
   });
+  $('pplA').addEventListener('input',e=>{PPL().a=e.target.value;state.example=false;save();renderRows();calc()});
+  $('pplB').addEventListener('input',e=>{PPL().b=e.target.value;state.example=false;save();renderRows();calc()});
+  document.querySelectorAll('.ppl-split [data-s]').forEach(btn=>btn.addEventListener('click',()=>{PPL().split=btn.dataset.s;touch()}));
   renderRows();calc();route();
 };
 </script>
