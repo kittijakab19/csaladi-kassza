@@ -596,8 +596,8 @@ details.more[open]>summary::before{transform:rotate(90deg)}
     <aside class="panel summary" aria-labelledby="h-sum"><div class="summary-inner">
       <h2 id="h-sum">Hó végén marad</h2>
       <div class="pmarad">
-        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCA">0 Ft</b></span></div>
-        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCB">0 Ft</b></span></div>
+        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">közös költésből rá jut: <b id="pmCA">0 Ft</b></span></div>
+        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">közös költésből rá jut: <b id="pmCB">0 Ft</b></span></div>
       </div>
       <div class="bal2" hidden>
         <div class="balbox plan"><span class="lbl">Tervezett</span><span class="spend num"><span>Kiadás összesen</span><b id="spendPlan">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
@@ -1063,29 +1063,29 @@ window.__KASSZA_BOOT=function(){
       if(document.activeElement!==$('keretIn'))$('keretIn').value=keret||'';
       const other=w=>w==='a'?'b':'a';
       const kh=$('keretHalf');
-      if(!keret){kh.textContent='nincs megadva, a közös tételeket fele-fele vonom le';kh.className=''}
+      if(!keret){kh.textContent='nincs megadva';kh.className=''}
       else if(overP>0||overE>0){kh.textContent='Túllépve: '+[overP>0?`${ft(overP)} (terv)`:'',overE>0?`${ft(overE)} (tény)`:''].filter(Boolean).join(' · ');kh.className='over'}
       else{kh.textContent=payer?`${pname(payer)} fizeti egészben (${pname(other(payer))}: nincs bevétel)`:`fele-fele: ${ft(keret/2)}`;kh.className=''}
       $('keretIn').classList.toggle('over',keret>0&&(overP>0||overE>0));
-      if(!keret)$('poolLine').innerHTML=`Közös tételek: <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény. Nincs megadva, mennyit szántok a közösre, ezért ezt fele-fele vonom le tőletek.`;
+      if(!keret)$('poolLine').innerHTML=`Közös tételek: <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény. A közös költést fele-fele vonom le tőletek. Ha megadjátok, mennyit szántok rá, jelzem a túllépést.`;
       else{
         const lp=keret+inc.k-out.k.pl,le=keret+inc.k-out.k.ef;
         const st=(x,lbl)=>x>=0?`<b class="pos">+${ft(x)}</b> marad a közösben (${lbl})`:`<b class="neg">${ft(-x)}</b> túllépés (${lbl})`;
-        $('poolLine').innerHTML=`Erre szántok: <b>${ft(keret)}</b>${inc.k?` + közös bevétel ${ft(inc.k)}`:''} · közös tételek: <b>${ft(out.k.pl)}</b> terv, <b>${ft(out.k.ef)}</b> tény<br>${st(lp,'terv')} · ${st(le,'tény')}${overP>0||overE>0?'<br><span class="warnline">A túllépést is fele-fele vonom le tőletek.</span>':''}`;
+        $('poolLine').innerHTML=`Erre szántok: <b>${ft(keret)}</b>${inc.k?` + közös bevétel ${ft(inc.k)}`:''} · közös tételek: <b>${ft(out.k.pl)}</b> terv, <b>${ft(out.k.ef)}</b> tény<br>${st(lp,'terv')} · ${st(le,'tény')}${overP>0||overE>0?'<br><span class="warnline">Túllépitek a közösre szánt összeget.</span>':''}`;
       }
-      const v=w=>{const cP=part(putP,w),cE=part(putE,w);return {inc:inc[w],cP,cE,oP:part(overP,w),oE:part(overE,w),pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
+      const v=w=>{const cP=part(needP,w),cE=part(needE,w);return {inc:inc[w],cP,cE,oP:part(overP,w),oE:part(overE,w),pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
       const A=v('a'),B=v('b'),sg=x=>(x>0?'+':'')+ft(x),cl=x=>x<0?'neg':'pos';
       const row=(l,a,b,c)=>`<tr class="${c||''}"><th>${l}</th><td>${a}</td><td>${b}</td></tr>`;
       $('pplBody').innerHTML=
         row('Bevétel',ft(A.inc),ft(B.inc))+
-        row('A közösbe tesz (terv)',`<b>${ft(A.cP)}</b>`,`<b>${ft(B.cP)}</b>`,'pool')+row('A közösbe tesz (tény)',`<b>${ft(A.cE)}</b>`,`<b>${ft(B.cE)}</b>`,'pool')+
+        row('Közös költésből (terv)',`<b>${ft(A.cP)}</b>`,`<b>${ft(B.cP)}</b>`,'pool')+row('Közös költésből (tény)',`<b>${ft(A.cE)}</b>`,`<b>${ft(B.cE)}</b>`,'pool')+
         row('Saját kiadás (terv)',ft(A.pl),ft(B.pl))+
         row('Saját kiadás (tény)',ft(A.ef),ft(B.ef))+
         row('Marad (terv)',`<b class="o">${sg(A.rp)}</b>`,`<b class="o">${sg(B.rp)}</b>`,'rem')+
         row('Marad (tény)',`<b class="${cl(A.re)}">${sg(A.re)}</b>`,`<b class="${cl(B.re)}">${sg(B.re)}</b>`,'rem');
       if(document.activeElement!==$('pplA'))$('pplA').value=pname('a');
       if(document.activeElement!==$('pplB'))$('pplB').value=pname('b');
-      [['A',A,'a'],['B',B,'b']].forEach(([k,X,w])=>{$('pmName'+k).textContent=pname(w);const e=$('pmE'+k);e.textContent=sg(X.re);e.className='big num '+cl(X.re);$('pmP'+k).textContent=sg(X.rp);$('pmC'+k).textContent=ft(X.cE)+(keret>0&&X.oE>0?` (ebből túllépés ${ft(X.oE)})`:'')});
+      [['A',A,'a'],['B',B,'b']].forEach(([k,X,w])=>{$('pmName'+k).textContent=pname(w);const e=$('pmE'+k);e.textContent=sg(X.re);e.className='big num '+cl(X.re);$('pmP'+k).textContent=sg(X.rp);$('pmC'+k).textContent=ft(X.cE)});
     }
     const pill=$('ratePill'),rate=inc>0?sav/inc*100:0;
     if(inc<=0){pill.textContent='Add meg a bevételeket';pill.className='pill warn'}
