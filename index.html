@@ -446,6 +446,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 .keretbox small.over{color:var(--bad);font-weight:700}
 .keretbox input.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
 .pool .warnline{color:var(--bad);font-weight:600}
+.pm .tv,.pool .tv{color:var(--orange-ink);font-weight:600}
 .keretbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
 .keretbox label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--orange-ink)}
 .keretbox .suffix{position:relative;display:block;max-width:200px;justify-self:end;width:100%}
@@ -596,17 +597,12 @@ details.more[open]>summary::before{transform:rotate(90deg)}
     <aside class="panel summary" aria-labelledby="h-sum"><div class="summary-inner">
       <h2 id="h-sum">Hó végén marad</h2>
       <div class="pmarad">
-        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCA">0 Ft</b></span></div>
-        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösbe: <b id="pmCB">0 Ft</b></span></div>
+        <div class="pm a"><span class="lbl" id="pmNameA">Kitti</span><span class="big num" id="pmEA">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPA">0 Ft</b></span><span class="sub">a közösből: <b id="pmCA">0 Ft</b></span><span class="sub tv" id="pmTA"></span></div>
+        <div class="pm b"><span class="lbl" id="pmNameB">Szilárd</span><span class="big num" id="pmEB">0 Ft</span><span class="sub">marad · terv szerint <b id="pmPB">0 Ft</b></span><span class="sub">a közösből: <b id="pmCB">0 Ft</b></span><span class="sub tv" id="pmTB"></span></div>
       </div>
       <div class="bal2" hidden>
         <div class="balbox plan"><span class="lbl">Tervezett</span><span class="spend num"><span>Kiadás összesen</span><b id="spendPlan">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balancePlan">0 Ft</span><span class="sub">a tervezett összegekből</span></div>
         <div class="balbox act"><span class="lbl">Tényleges</span><span class="spend num"><span>Kiadás összesen</span><b id="spendAct">0 Ft</b></span><span class="mlbl">Marad</span><span class="big num" id="balance">0 Ft</span><span class="sub" id="balanceSub">a beírt tényleges összegekből</span></div>
-      </div>
-      <div class="keretbox">
-        <label for="keretIn">Közösre szánunk</label>
-        <span class="suffix"><input type="number" inputmode="numeric" min="0" step="10000" id="keretIn" placeholder="0"><span>Ft</span></span>
-        <small id="keretHalf"></small>
       </div>
       <p class="pool num" id="poolLine"></p>
       <div class="more-body" id="moreDetails">
@@ -1052,42 +1048,27 @@ window.__KASSZA_BOOT=function(){
       lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);out[o].pl+=l.reduce((t,r)=>t+(+r.plan||0),0);out[o].ef+=T.tot(l)});
       const ownInc=inc.a+inc.b,shA=P.split==='half'?0.5:(ownInc>0?inc.a/ownInc:0.5),sh={a:shA,b:1-shA};
       const needP=Math.max(0,out.k.pl-inc.k),needE=Math.max(0,out.k.ef-inc.k);
-      const pool=mo.pool||(mo.pool={total:0});
-      if(pool.total===undefined)pool.total=(+pool.a||0)+(+pool.b||0);
-      const keret=+pool.total||0;
-      // a közösbe ténylegesen ennyi kell: legalább a keret, de ha a közös tételek többe kerülnek, annyi
-      const putP=Math.max(keret,needP),putE=Math.max(keret,needE),overP=Math.max(0,needP-keret),overE=Math.max(0,needE-keret);
-      // fele-fele; ha valamelyikőtöknek nincs bevétele, a másik fizeti egészben
+      // a közös tételekből a beírt tényleges összeget vonjuk le fele-fele; a tervet csak kiírjuk
+      // ha valamelyikőtöknek nincs bevétele, a másiktól vonjuk le egészben
       const payer=inc.a>0&&inc.b>0?null:inc.a>0?'a':inc.b>0?'b':null;
       const part=(x,w)=>payer?(payer===w?x:0):x/2;
-      if(document.activeElement!==$('keretIn'))$('keretIn').value=keret||'';
       const other=w=>w==='a'?'b':'a';
-      const kh=$('keretHalf');
-      if(!keret){kh.textContent='nincs megadva';kh.className=''}
-      else if(overP>0||overE>0){kh.textContent='Túllépve: '+[overP>0?`${ft(overP)} (terv)`:'',overE>0?`${ft(overE)} (tény)`:''].filter(Boolean).join(' · ');kh.className='over'}
-      else{kh.textContent=payer?`${pname(payer)} fizeti egészben (${pname(other(payer))}: nincs bevétel)`:`fele-fele: ${ft(keret/2)}`;kh.className=''}
-      $('keretIn').classList.toggle('over',keret>0&&(overP>0||overE>0));
-      if(!keret)$('poolLine').innerHTML=`Közös tételek: <b>${ft(out.k.pl)}</b> terv · <b>${ft(out.k.ef)}</b> tény. Amíg nincs megadva, mennyit szántok a közösre, a közös tételek tervét vonom le fele-fele.`;
-      else{
-        const lp=keret+inc.k-out.k.pl,le=keret+inc.k-out.k.ef;
-        const st=(x,lbl)=>x>=0?`<b class="pos">+${ft(x)}</b> marad a közösben (${lbl})`:`<b class="neg">${ft(-x)}</b> túllépés (${lbl})`;
-        $('poolLine').innerHTML=`Erre szántok: <b>${ft(keret)}</b>${inc.k?` + közös bevétel ${ft(inc.k)}`:''} · közös tételek: <b>${ft(out.k.pl)}</b> terv, <b>${ft(out.k.ef)}</b> tény<br>${st(lp,'terv')} · ${st(le,'tény')}${overP>0||overE>0?'<br><span class="warnline">Túllépitek a közösre szánt összeget.</span>':''}`;
-      }
-      // a közösre szánt összeget vonjuk le fele-fele (ha nincs megadva, a közös tételek tervét)
-      const base=keret>0?keret:needP;
-      const v=w=>{const cP=part(base,w),cE=part(base,w);return {inc:inc[w],cP,cE,oP:part(overP,w),oE:part(overE,w),pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
+      $('poolLine').innerHTML=`Közös tételek: <b>${ft(out.k.ef)}</b> tényleges · <span class="tv">${ft(out.k.pl)} tervezve</span>${inc.k?` · közös bevétel ${ft(inc.k)}`:''}<br>`+
+        (payer?`${pname(payer)} állja egészben (${pname(other(payer))}: nincs bevétel).`:'A tényleges közös kiadást fele-fele vonom le, a terv csak tájékoztató.');
+      const v=w=>{const cP=part(needP,w),cE=part(needE,w);return {inc:inc[w],cP,cE,pl:out[w].pl,ef:out[w].ef,rp:inc[w]-cP-out[w].pl,re:inc[w]-cE-out[w].ef}};
       const A=v('a'),B=v('b'),sg=x=>(x>0?'+':'')+ft(x),cl=x=>x<0?'neg':'pos';
       const row=(l,a,b,c)=>`<tr class="${c||''}"><th>${l}</th><td>${a}</td><td>${b}</td></tr>`;
       $('pplBody').innerHTML=
         row('Bevétel',ft(A.inc),ft(B.inc))+
-        row('A közösbe',`<b>${ft(A.cP)}</b>`,`<b>${ft(B.cP)}</b>`,'pool')+
+        row('Közösből (terv)',ft(A.cP),ft(B.cP))+
+        row('Közösből (tény)',`<b>${ft(A.cE)}</b>`,`<b>${ft(B.cE)}</b>`,'pool')+
         row('Saját kiadás (terv)',ft(A.pl),ft(B.pl))+
         row('Saját kiadás (tény)',ft(A.ef),ft(B.ef))+
         row('Marad (terv)',`<b class="o">${sg(A.rp)}</b>`,`<b class="o">${sg(B.rp)}</b>`,'rem')+
         row('Marad (tény)',`<b class="${cl(A.re)}">${sg(A.re)}</b>`,`<b class="${cl(B.re)}">${sg(B.re)}</b>`,'rem');
       if(document.activeElement!==$('pplA'))$('pplA').value=pname('a');
       if(document.activeElement!==$('pplB'))$('pplB').value=pname('b');
-      [['A',A,'a'],['B',B,'b']].forEach(([k,X,w])=>{$('pmName'+k).textContent=pname(w);const e=$('pmE'+k);e.textContent=sg(X.re);e.className='big num '+cl(X.re);$('pmP'+k).textContent=sg(X.rp);$('pmC'+k).textContent=ft(X.cE)});
+      [['A',A,'a'],['B',B,'b']].forEach(([k,X,w])=>{$('pmName'+k).textContent=pname(w);const e=$('pmE'+k);e.textContent=sg(X.re);e.className='big num '+cl(X.re);$('pmP'+k).textContent=sg(X.rp);$('pmC'+k).textContent=ft(X.cE);$('pmT'+k).textContent=X.cP!==X.cE?`közösre tervezve: ${ft(X.cP)}`:''});
     }
     const pill=$('ratePill'),rate=inc>0?sav/inc*100:0;
     if(inc<=0){pill.textContent='Add meg a bevételeket';pill.className='pill warn'}
@@ -1158,14 +1139,13 @@ window.__KASSZA_BOOT=function(){
   function history(){
     pruneMonths();
     const keys=Object.keys(state.months).sort();
-    // ugyanaz a számítás, mint a jobb oldali Kitti / Szilárd „marad”: bér − a közösre szánt összeg fele − saját tényleges kiadások
+    // ugyanaz a számítás, mint a jobb oldali Kitti / Szilárd „marad”: bér − a tényleges közös kiadások fele − saját tényleges kiadások
     const personsOf=mo=>{
       const T=totals(mo),inc={a:0,b:0,k:0};
       mo.inc.forEach((r,i)=>{inc[incWho(r,i)]+=(+r.plan||0)});
-      let commonPlan=mo.exp.reduce((t,r)=>t+(+r.plan||0),0);const own={a:0,b:0};
-      lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);if(o==='k')commonPlan+=l.reduce((t,r)=>t+(+r.plan||0),0);else own[o]+=T.tot(l)});
-      const keret=+(mo.pool&&(mo.pool.total!==undefined?mo.pool.total:(+mo.pool.a||0)+(+mo.pool.b||0)))||0;
-      const base=keret>0?keret:Math.max(0,commonPlan-inc.k);
+      let common=T.tot(mo.exp);const own={a:0,b:0};
+      lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);if(o==='k')common+=T.tot(l);else own[o]+=T.tot(l)});
+      const base=Math.max(0,common-inc.k);
       const payer=inc.a>0&&inc.b>0?null:inc.a>0?'a':inc.b>0?'b':null;
       const part=w=>payer?(payer===w?base:0):base/2;
       const a=inc.a-part('a')-own.a,b=inc.b-part('b')-own.b;
@@ -2166,7 +2146,6 @@ window.__KASSZA_BOOT=function(){
   });
   $('pplA').addEventListener('input',e=>{PPL().a=e.target.value;state.example=false;save();renderRows();calc()});
   $('pplB').addEventListener('input',e=>{PPL().b=e.target.value;state.example=false;save();renderRows();calc()});
-  $('keretIn').addEventListener('input',e=>{const v=Math.max(0,parseFloat(e.target.value)||0),mo=cur();mo.pool={total:v};touch()});
   renderRows();calc();route();
 };
 </script>
