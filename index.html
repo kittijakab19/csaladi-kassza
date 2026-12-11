@@ -584,10 +584,10 @@ details.more[open]>summary::before{transform:rotate(90deg)}
       <div class="addblocks" id="addBlockBar"><button class="add" id="addBlock" type="button">+ Blokk hozzáadása</button></div>
 
       <section class="panel hist" aria-labelledby="h-hist">
-        <div class="panel-head"><h2 id="h-hist">Hónapok egyenlege</h2><span class="note">halványan: még nincs beírt tényleges kiadás</span></div>
+        <div class="panel-head"><h2 id="h-hist">Hónapok egyenlege</h2><span class="note">ténylegesen marad, ugyanúgy számolva, mint fent</span></div>
         <svg id="chart" viewBox="0 0 560 160" width="100%" role="img" aria-label="Havi egyenlegek oszlopdiagramja"></svg>
         <div class="tablewrap"><table>
-          <thead><tr><th>Hónap</th><th>Bevétel</th><th>Kiadás</th><th>Hitel</th><th>Megtakarítás</th><th>Marad</th></tr></thead>
+          <thead><tr><th>Hónap</th><th>Bevétel</th><th id="histA">Kitti marad</th><th id="histB">Szilárd marad</th><th>Összesen marad</th></tr></thead>
           <tbody id="histRows" class="num"></tbody>
         </table></div>
       </section>
@@ -1158,11 +1158,25 @@ window.__KASSZA_BOOT=function(){
   function history(){
     pruneMonths();
     const keys=Object.keys(state.months).sort();
-    const rows=keys.map(k=>{const T=totals(state.months[k]);return {k,i:T.inc,e:T.exp,l:T.loan,s:T.sav,b:T.inc-T.exp-T.loan-T.sav,t:T.any}});
+    // ugyanaz a számítás, mint a jobb oldali Kitti / Szilárd „marad”: bér − a közösre szánt összeg fele − saját tényleges kiadások
+    const personsOf=mo=>{
+      const T=totals(mo),inc={a:0,b:0,k:0};
+      mo.inc.forEach((r,i)=>{inc[incWho(r,i)]+=(+r.plan||0)});
+      let commonPlan=mo.exp.reduce((t,r)=>t+(+r.plan||0),0);const own={a:0,b:0};
+      lay().forEach(x=>{const l=mo[x.id]||[],o=ownerOf(x);if(o==='k')commonPlan+=l.reduce((t,r)=>t+(+r.plan||0),0);else own[o]+=T.tot(l)});
+      const keret=+(mo.pool&&(mo.pool.total!==undefined?mo.pool.total:(+mo.pool.a||0)+(+mo.pool.b||0)))||0;
+      const base=keret>0?keret:Math.max(0,commonPlan-inc.k);
+      const payer=inc.a>0&&inc.b>0?null:inc.a>0?'a':inc.b>0?'b':null;
+      const part=w=>payer?(payer===w?base:0):base/2;
+      const a=inc.a-part('a')-own.a,b=inc.b-part('b')-own.b;
+      return {inc:inc.a+inc.b+inc.k,a,b,t:T.any};
+    };
+    const rows=keys.map(k=>{const P=personsOf(state.months[k]);return {k,i:P.inc,ra:P.a,rb:P.b,b:P.a+P.b,t:P.t}});
+    $('histA').textContent=pname('a')+' marad';$('histB').textContent=pname('b')+' marad';
     const hb=$('histRows');hb.innerHTML='';
     rows.slice().reverse().forEach(r=>{
       const tr=document.createElement('tr');if(r.k===state.sel)tr.className='sel';
-      tr.innerHTML=`<td>${labelOf(r.k)}${r.t?'':' <span class="note">(terv)</span>'}</td><td>${ft(r.i)}</td><td>${ft(r.e)}</td><td>${ft(r.l)}</td><td>${ft(r.s)}</td><td class="${r.b<0?'diff-bad':'diff-good'}">${sft(r.b)}</td>`;
+      tr.innerHTML=`<td>${labelOf(r.k)}</td><td>${ft(r.i)}</td><td class="${r.ra<0?'diff-bad':''}">${sft(r.ra)}</td><td class="${r.rb<0?'diff-bad':''}">${sft(r.rb)}</td><td class="${r.b<0?'diff-bad':'diff-good'}"><b>${sft(r.b)}</b></td>`;
       tr.addEventListener('click',()=>go(r.k));
       hb.appendChild(tr);
     });
