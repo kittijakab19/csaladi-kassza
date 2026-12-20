@@ -313,6 +313,8 @@ select{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var
 .rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 #wCompare b{color:var(--ink)}
 .avl{display:flex;justify-content:space-between;gap:12px}.avl b{font-weight:600;white-space:nowrap}
+.avl.when{padding-left:12px;font-size:11.5px;opacity:.85}.avl.when>span:last-child{white-space:nowrap}
+.avnote{display:block;margin-top:6px;font-size:11px;line-height:1.35;opacity:.8}
 .reinv{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted);margin-top:4px;cursor:pointer;white-space:nowrap}
 .reinv input{width:13px;height:13px;accent-color:var(--pause)}
 .st.reinvst{background:color-mix(in srgb,var(--grp,var(--muted)) 18%,transparent);color:var(--ink)}
@@ -1995,20 +1997,21 @@ window.__KASSZA_BOOT=function(){
   function calcPort(){
     if(!state.port)return;
     let S=0,R=0,M=0,G=0,F=0,NL=0,ALL=0,RV=0;const per=[],up=[];
-    const availPer=[];
+    const availPer=[],allPer=[];
     port().blocks.forEach((bl,bi)=>{
-      let t=0,av=0;
+      let t=0,av=0,all=0;const when=new Map();const addW=(d,v)=>{all+=v;when.set(d,(when.get(d)||0)+v)};
       bl.rows.forEach(r=>{
-        if(bl.type!=='inv'){const v=+r.amt||0;t+=v;av+=v;S+=v;ALL+=v;return}
+        if(bl.type!=='inv'){const v=+r.amt||0;t+=v;av+=v;S+=v;ALL+=v;addW('',v);return}
         const st=invState(r),a=+r.amt||0,o=+r.out||0;
         if(st.k==='done'&&r.reinv){RV++;return}
-        ALL+=st.has&&o>0?o:a;
+        {const v=st.has&&o>0?o:a;ALL+=v;addW(st.k!=='done'&&st.k!=='none'&&r.start&&a>0&&r.end?r.end:'',v)}
         if(st.k==='done'){const v=st.has?o:a;t+=v;av+=v;M+=v;if(st.has)G+=o-a}
         else if(st.k==='none'){t+=a;av+=a;NL+=a}
         else if(r.start&&a>0&&r.end){t+=a;R+=a;up.push({r,a,o:st.has?o:null});if(st.has)F+=o-a}
         else{t+=a;av+=a;NL+=a}
       });
       availPer.push({n:bl.name||'Névtelen blokk',v:av});
+      allPer.push({n:bl.name||'Névtelen blokk',v:all,when:[...when].filter(([,v])=>v>0).sort((x,y)=>x[0]<y[0]?-1:1)});
       const el=$('bt-'+bl.id);if(el)el.textContent=ft(t);
       per.push({n:bl.name||'Névtelen blokk',v:t,c:bl.c||PAL[bi%PAL.length][0]});
     });
@@ -2022,7 +2025,13 @@ window.__KASSZA_BOOT=function(){
     $('pLockedSub').textContent=up.length?`${up.length} befektetés, a következő ${fd(up[0].r.end)}-án/én szabadul fel`.replace(/-án\/én/,''):'nincs lekötött befektetés';
     if(up.length)$('pLockedSub').textContent=`${up.length} befektetésben · következő lejárat: ${fd(up[0].r.end)}`;
     $('pTotal').textContent=ft(ALL);
-    $('pFuture').textContent=`minden megtakarítás és befektetés (lejárt, futó, lejárat nélküli), a futóknál a lejáratkor várható összeggel${RV?` · a ${RV} visszaforgatott tételt nem számolom kétszer, az összegük az új befektetésekben van`:''}`;
+    {const box=$('pFuture');box.innerHTML='';
+      allPer.filter(x=>x.v>0).forEach(x=>{
+        const d=document.createElement('span');d.className='avl';d.innerHTML='<span></span><b class="num"></b>';d.firstChild.textContent=x.n;d.lastChild.textContent=ft(x.v);box.appendChild(d);
+        // ha a blokkban van később lejáró tétel, dátum szerint is bontjuk
+        if(x.when.some(([w])=>w))x.when.forEach(([w,v])=>{const e=document.createElement('span');e.className='avl when';e.innerHTML='<span></span><span class="num"></span>';e.firstChild.textContent=w?fd(w)+' ('+untilText(daysUntil(w))+')':'most elérhető';e.lastChild.textContent=ft(v);box.appendChild(e)});
+      });
+      const n=document.createElement('small');n.className='avnote';n.textContent='A futó befektetéseket a lejáratkor várható összeggel (tőke + hozam) számolom'+(RV?`; a ${RV} visszaforgatott tételt nem számolom kétszer, az összegük az új befektetésekben van.`:'.');box.appendChild(n)}
     // mikor válik elérhetővé: lista + lépcsős diagram
     const u=$('pUpcoming');u.innerHTML='';
     let cum=avail;const steps=[{d:todayISO(),v:avail}];
