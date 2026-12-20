@@ -1813,8 +1813,12 @@ window.__KASSZA_BOOT=function(){
     allInv().forEach(x=>{pids(x);if(isSrc(x)&&(x.reinvTo||[]).length){x.reinvTo.forEach(id=>{const c=allInv().find(y=>y.id===id);if(c&&c!==x){c.parents=c.parents||[];if(!c.parents.includes(x.id))c.parents.push(x.id)}});x.reinvTo=[]}});
     grpOf=new Map();let gi=0;
     const depth=(x,g=0)=>{const ps=parentsOf(x);if(!ps.length||g>20)return 0;return 1+Math.max(...ps.map(p=>depth(p,g+1)))};
-    allInv().forEach(x=>{const g={depth:depth(x)};if(isSrc(x))g.own=GRP[gi++%GRP.length];grpOf.set(x.id,g)});
-    allInv().forEach(x=>{const ps=parentsOf(x);if(ps.length){const g=grpOf.get(x.id);g.in=grpOf.get(ps[0].id).own;if(ps.length>1)g.in2=grpOf.get(ps[ps.length-1].id).own;g.from=ps[0];g.froms=ps}});
+    // egy szín egy visszaforgatási láncnak: akik ugyanabba a befektetésbe mentek, és a láncban továbbforgatottak is azonos színt kapnak
+    const root=new Map(),find=x=>{let r=x;while(root.get(r)&&root.get(r)!==r)r=root.get(r);return r},join=(x,y)=>{const a=find(x),b=find(y);if(a!==b)root.set(b,a)};
+    allInv().forEach(x=>{const ps=parentsOf(x);ps.forEach(p=>join(ps[0],p));if(ps.length&&isSrc(x))join(ps[0],x)});
+    const col=new Map();
+    allInv().forEach(x=>{const g={depth:depth(x)};if(isSrc(x)){const r=find(x);if(!col.has(r))col.set(r,GRP[gi++%GRP.length]);g.own=col.get(r)}grpOf.set(x.id,g)});
+    allInv().forEach(x=>{const ps=parentsOf(x);if(ps.length){const g=grpOf.get(x.id);g.in=grpOf.get(ps[0].id).own;const c2=grpOf.get(ps[ps.length-1].id).own;if(ps.length>1&&c2!==g.in)g.in2=c2;g.from=ps[0];g.froms=ps}});
   }
   function treeOrder(rows){
     const out=[],seen=new Set(),placed=new Set();
@@ -1919,7 +1923,7 @@ window.__KASSZA_BOOT=function(){
     const ps=g.froms||[];
     if(ps.length>1||(ps.length===1&&!port().blocks.some(b=>b.rows.includes(r)&&b.rows.includes(ps[0])))){
       const d=document.createElement('span');d.className='grpchip multi';
-      d.innerHTML=ps.map(p=>`<i style="background:${(grpOf.get(p.id)||{}).own||'var(--muted)'}"></i>`).join('')+'<b></b>';
+      d.innerHTML=[...new Set(ps.map(p=>(grpOf.get(p.id)||{}).own||'var(--muted)'))].map(c=>`<i style="background:${c}"></i>`).join('')+'<b></b>';
       d.querySelector('b').textContent=(ps.length>1?'↩ közösen innen: ':'↩ innen: ')+ps.map(p=>p.n||'Névtelen').join(' + ');
       subTd.prepend(d);
     }
