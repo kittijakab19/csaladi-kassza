@@ -312,6 +312,7 @@ select{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var
 .checks li.bad .v{color:var(--bad)}
 .rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 #wCompare b{color:var(--ink)}
+.avl{display:flex;justify-content:space-between;gap:12px}.avl b{font-weight:600;white-space:nowrap}
 .reinv{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--muted);margin-top:4px;cursor:pointer;white-space:nowrap}
 .reinv input{width:13px;height:13px;accent-color:var(--pause)}
 .st.reinvst{background:color-mix(in srgb,var(--grp,var(--muted)) 18%,transparent);color:var(--ink)}
@@ -1994,24 +1995,28 @@ window.__KASSZA_BOOT=function(){
   function calcPort(){
     if(!state.port)return;
     let S=0,R=0,M=0,G=0,F=0,NL=0,ALL=0,RV=0;const per=[],up=[];
+    const availPer=[];
     port().blocks.forEach((bl,bi)=>{
-      let t=0;
+      let t=0,av=0;
       bl.rows.forEach(r=>{
-        if(bl.type!=='inv'){const v=+r.amt||0;t+=v;S+=v;ALL+=v;return}
+        if(bl.type!=='inv'){const v=+r.amt||0;t+=v;av+=v;S+=v;ALL+=v;return}
         const st=invState(r),a=+r.amt||0,o=+r.out||0;
         if(st.k==='done'&&r.reinv){RV++;return}
         ALL+=st.has&&o>0?o:a;
-        if(st.k==='done'){const v=st.has?o:a;t+=v;M+=v;if(st.has)G+=o-a}
-        else if(st.k==='none'){t+=a;NL+=a}
+        if(st.k==='done'){const v=st.has?o:a;t+=v;av+=v;M+=v;if(st.has)G+=o-a}
+        else if(st.k==='none'){t+=a;av+=a;NL+=a}
         else if(r.start&&a>0&&r.end){t+=a;R+=a;up.push({r,a,o:st.has?o:null});if(st.has)F+=o-a}
-        else{t+=a;NL+=a}
+        else{t+=a;av+=a;NL+=a}
       });
+      availPer.push({n:bl.name||'Névtelen blokk',v:av});
       const el=$('bt-'+bl.id);if(el)el.textContent=ft(t);
       per.push({n:bl.name||'Névtelen blokk',v:t,c:bl.c||PAL[bi%PAL.length][0]});
     });
     const avail=S+M+NL,tot=avail+R;
     $('pAvail').textContent=ft(avail);
-    $('pAvailSub').textContent=[S?`megtakarítás ${ft(S)}`:'',M?`lejárt ${ft(M)}`:'',NL?`lejárat nélküli / hiányos adatú ${ft(NL)}`:''].filter(Boolean).join(' · ')||'—';
+    {const box=$('pAvailSub');box.innerHTML='';const list=availPer.filter(x=>x.v>0);
+      if(!list.length)box.textContent='—';
+      list.forEach(x=>{const d=document.createElement('span');d.className='avl';d.innerHTML='<span></span><b class="num"></b>';d.firstChild.textContent=x.n;d.lastChild.textContent=ft(x.v);box.appendChild(d)})}
     $('pLocked').textContent=ft(R);
     up.sort((x,y)=>x.r.end<y.r.end?-1:1);
     $('pLockedSub').textContent=up.length?`${up.length} befektetés, a következő ${fd(up[0].r.end)}-án/én szabadul fel`.replace(/-án\/én/,''):'nincs lekötött befektetés';
