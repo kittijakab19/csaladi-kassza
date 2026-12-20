@@ -653,7 +653,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
       <div class="group-label">Megoszlás</div>
       <div class="bar" id="pBar" role="img" aria-label="Blokkok megoszlása"></div>
       <div class="legend num" id="pLegend"></div>
-      <p class="note">Elérhető most: a megtakarítások, a lejárt (és vissza nem forgatott) befektetések kivett összege, és a lejárat nélküli befektetések. Lekötve: azok a még futó befektetések, amelyeknél meg van adva a befektetés napja, a betett összeg és a lejárat napja; ezek a lejárat napján válnak elérhetővé, a hozammal együtt.</p>
+      <p class="note">Elérhető most: a megtakarítások, a lejárt (és vissza nem forgatott) befektetések kivett összege, és a lejárat nélküli befektetések. Lekötve: azok a befektetések, amelyeknek a lejárat napja még a jövőben van (a befektetés napja és az összeg nem kötelező); ezek a lejárat napján válnak elérhetővé, a hozammal együtt.</p>
     </div></aside>
   </div>
   </div>
@@ -1999,19 +1999,18 @@ window.__KASSZA_BOOT=function(){
     let S=0,R=0,M=0,G=0,F=0,NL=0,ALL=0,RV=0;const per=[],up=[];
     const availPer=[],allPer=[];
     port().blocks.forEach((bl,bi)=>{
-      let t=0,av=0,all=0;const when=new Map();const addW=(d,v)=>{all+=v;when.set(d,(when.get(d)||0)+v)};
+      let t=0,av=0,all=0;const when=new Map();const addW=(d,v)=>{all+=v;const w=when.get(d)||{v:0,unk:0};w.v+=v;if(!(v>0))w.unk++;when.set(d,w)};
       bl.rows.forEach(r=>{
         if(bl.type!=='inv'){const v=+r.amt||0;t+=v;av+=v;S+=v;ALL+=v;addW('',v);return}
         const st=invState(r),a=+r.amt||0,o=+r.out||0;
         if(st.k==='done'&&r.reinv){RV++;return}
-        {const v=st.has&&o>0?o:a;ALL+=v;addW(st.k!=='done'&&st.k!=='none'&&r.start&&a>0&&r.end?r.end:'',v)}
+        {const v=st.has&&o>0?o:a;ALL+=v;addW(st.k==='run'?r.end:'',v)}
         if(st.k==='done'){const v=st.has?o:a;t+=v;av+=v;M+=v;if(st.has)G+=o-a}
         else if(st.k==='none'){t+=a;av+=a;NL+=a}
-        else if(r.start&&a>0&&r.end){t+=a;R+=a;up.push({r,a,o:st.has?o:null});if(st.has)F+=o-a}
-        else{t+=a;av+=a;NL+=a}
+        else{const v=a>0?a:(st.has?o:0);t+=v;R+=v;up.push({r,a:v,o:st.has?o:null});if(st.has&&a>0)F+=o-a}
       });
       availPer.push({n:bl.name||'Névtelen blokk',v:av});
-      allPer.push({n:bl.name||'Névtelen blokk',v:all,when:[...when].filter(([,v])=>v>0).sort((x,y)=>x[0]<y[0]?-1:1)});
+      allPer.push({n:bl.name||'Névtelen blokk',v:all,when:[...when].filter(([,w])=>w.v>0||w.unk).sort((x,y)=>x[0]<y[0]?-1:1)});
       const el=$('bt-'+bl.id);if(el)el.textContent=ft(t);
       per.push({n:bl.name||'Névtelen blokk',v:t,c:bl.c||PAL[bi%PAL.length][0]});
     });
@@ -2026,10 +2025,10 @@ window.__KASSZA_BOOT=function(){
     if(up.length)$('pLockedSub').textContent=`${up.length} befektetésben · következő lejárat: ${fd(up[0].r.end)}`;
     $('pTotal').textContent=ft(ALL);
     {const box=$('pFuture');box.innerHTML='';
-      allPer.filter(x=>x.v>0).forEach(x=>{
+      allPer.filter(x=>x.v>0||x.when.length).forEach(x=>{
         const d=document.createElement('span');d.className='avl';d.innerHTML='<span></span><b class="num"></b>';d.firstChild.textContent=x.n;d.lastChild.textContent=ft(x.v);box.appendChild(d);
         // ha a blokkban van később lejáró tétel, dátum szerint is bontjuk
-        if(x.when.some(([w])=>w))x.when.forEach(([w,v])=>{const e=document.createElement('span');e.className='avl when';e.innerHTML='<span></span><span class="num"></span>';e.firstChild.textContent=w?fd(w)+' ('+untilText(daysUntil(w))+')':'most elérhető';e.lastChild.textContent=ft(v);box.appendChild(e)});
+        if(x.when.some(([w])=>w))x.when.forEach(([w,{v,unk}])=>{const e=document.createElement('span');e.className='avl when';e.innerHTML='<span></span><span class="num"></span>';e.firstChild.textContent=w?fd(w):'most elérhető';e.title=w?untilText(daysUntil(w)):'';e.lastChild.textContent=v>0?ft(v)+(unk?' + ?':''):'összeg nincs megadva';box.appendChild(e)});
       });
       const n=document.createElement('small');n.className='avnote';n.textContent='A futó befektetéseket a lejáratkor várható összeggel (tőke + hozam) számolom'+(RV?`; a ${RV} visszaforgatott tételt nem számolom kétszer, az összegük az új befektetésekben van.`:'.');box.appendChild(n)}
     // mikor válik elérhetővé: lista + lépcsős diagram
@@ -2038,7 +2037,7 @@ window.__KASSZA_BOOT=function(){
     up.forEach(({r,a,o})=>{
       const got=o===null?a:o;cum+=got;steps.push({d:r.end,v:cum});
       const row=document.createElement('div');
-      row.innerHTML=`<span class="d">${fd(r.end)}<small>${untilText(daysUntil(r.end))}</small></span><span class="n"></span><span class="v">+${ft(got)}${o===null?'<small>tőke</small>':o>a?`<small>ebből hozam ${ft(o-a)}</small>`:''}</span><span class="c">${ft(cum)}<small>elérhető</small></span>`;
+      row.innerHTML=`<span class="d">${fd(r.end)}<small>${untilText(daysUntil(r.end))}</small></span><span class="n"></span><span class="v">${got>0?'+'+ft(got):'<small>összeg nincs megadva</small>'}${got<=0?'':o===null?'<small>tőke</small>':o>a?`<small>ebből hozam ${ft(o-a)}</small>`:''}</span><span class="c">${ft(cum)}<small>elérhető</small></span>`;
       row.querySelector('.n').textContent=r.n||'Névtelen';u.appendChild(row);
     });
     if(!up.length)u.innerHTML='<p class="note">Nincs lekötött befektetés lejárati dátummal: minden pénzetek elérhető.</p>';
