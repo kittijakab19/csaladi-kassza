@@ -523,11 +523,11 @@ details.more[open]>summary::before{transform:rotate(90deg)}
   .wrap tr.drow>td.c-plan::before{content:"Terv"}
   .wrap tr.drow>td.c-act::before{content:"Tény"}
   .wrap tr.drow>td.c-diff::before{content:"Eltérés";text-align:right;margin-bottom:12px}
-  .wrap #incRows>tr.drow>td.c-plan,.wrap #view-megtakaritas tr.drow>td.c-plan{grid-column:1/-1;display:flex;align-items:center;gap:12px}
-  .wrap #incRows td.c-plan::before,.wrap #view-megtakaritas tr.drow>td.c-plan::before{flex:1;margin:0;font-size:13px}
+  .wrap #view-megtakaritas tr.drow>td.c-plan{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+  .wrap #view-megtakaritas tr.drow>td.c-plan::before{flex:1;margin:0;font-size:13px}
   .wrap #incRows tr.drow>td.c-plan::before{content:"Havi összeg"}
   .wrap #view-megtakaritas tr.drow>td.c-plan::before{content:"Jelenlegi összeg"}
-  .wrap #incRows td.c-plan input,.wrap #view-megtakaritas td.c-plan input{flex:0 0 60%;width:60%}
+  .wrap #view-megtakaritas td.c-plan input{flex:0 0 60%;width:60%}
   .wrap tfoot tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);padding-top:12px}
   .wrap tfoot td{border:0!important}
   .wrap tfoot td:first-child{grid-column:1/-1}
@@ -563,6 +563,33 @@ details.more[open]>summary::before{transform:rotate(90deg)}
   .wrap .hist #histRows td:last-child,.wrap .hist #histRows td:last-child::before{text-align:right}
 }
 @media (max-width:350px){#view-megtakaritas .inv tr.drow{grid-template-columns:minmax(0,1fr)}}
+/* havi költségvetés: minden blokk ugyanazokkal az oszlopokkal */
+#view-koltsegvetes .panel:not(.hist) .tablewrap table{table-layout:fixed}
+#view-koltsegvetes .c-plan,#view-koltsegvetes .c-act{width:112px}
+#view-koltsegvetes .c-diff{width:96px}
+#view-koltsegvetes .c-who{width:208px;text-align:left;padding-left:12px}
+#view-koltsegvetes th.c-diff{font-size:11px;font-weight:600}
+#view-koltsegvetes .panel:not(.hist) th:first-child{padding-left:52px}
+#view-koltsegvetes .panel:not(.hist) tfoot td:first-child{padding-left:4px}
+#view-koltsegvetes .panel:not(.hist) tfoot td.num{padding-right:14px}
+#view-koltsegvetes .panel:not(.hist) th.c-plan,#view-koltsegvetes .panel:not(.hist) th.c-act{padding-right:14px}
+#view-koltsegvetes .who{width:84px;height:28px;margin:0;font-size:12px;text-align:center}
+#view-koltsegvetes .panel-head{align-items:center;min-height:34px}
+#view-koltsegvetes .panel-head .block-title input.block-name{margin-left:-5px}
+@media (max-width:700px){
+  #view-koltsegvetes .panel-head{gap:4px 10px}
+  #view-koltsegvetes .panel-head h2{flex:1 0 100%}
+  #view-koltsegvetes .panel-head .block-title{flex:1 0 100%}
+  #view-koltsegvetes .panel-head .tot{flex:1;order:1;font-size:18px}
+  #view-koltsegvetes .panel-head .who{order:2}
+  #view-koltsegvetes .c-plan,#view-koltsegvetes .c-act,#view-koltsegvetes .c-diff,#view-koltsegvetes .c-who{width:auto}
+  #view-koltsegvetes .panel:not(.hist) tfoot td:first-child{padding-left:0}
+  #view-koltsegvetes .panel:not(.hist) tfoot td.num{padding-right:0}
+  #view-koltsegvetes tr.drow>td.c-who{grid-column:2/4;padding:0}
+  #view-koltsegvetes tr.drow>td.c-who::before{content:"Kié";display:block;margin-bottom:3px;font-size:11px;font-weight:600;color:var(--muted)}
+  #view-koltsegvetes td.c-who .who{height:42px;width:100%;max-width:none;font-size:14px}
+  #view-koltsegvetes tfoot td#fIncP+td{display:none}
+}
 </style>
 </head>
 <body>
@@ -661,9 +688,9 @@ details.more[open]>summary::before{transform:rotate(90deg)}
       <section class="panel" aria-labelledby="h-inc">
         <div class="panel-head"><h2 id="h-inc">Bevételek</h2><span class="tot num" id="incTotal">0 Ft</span></div>
         <div class="tablewrap"><table>
-          <thead><tr><th>Megnevezés</th><th class="c-plan">Havi összeg</th><th class="c-del"></th></tr></thead>
+          <thead><tr><th>Megnevezés</th><th class="c-plan">Havi összeg</th><th class="c-who" colspan="2">Kié</th><th class="c-del"></th></tr></thead>
           <tbody id="incRows"></tbody>
-          <tfoot><tr><td>Összesen</td><td class="num" id="fIncP"></td><td></td></tr></tfoot>
+          <tfoot><tr><td>Összesen</td><td class="num" id="fIncP"></td><td colspan="2"></td><td></td></tr></tfoot>
         </table></div>
         <button class="add" id="addInc" type="button">+ Bevétel hozzáadása</button>
       </section>
@@ -1073,10 +1100,10 @@ window.__KASSZA_BOOT=function(){
     const tr=document.createElement('tr');
     const color=colorOf(r,i,kind);
     const isExp=kind!=='inc';
-    tr.innerHTML=`<td><div class="namecell"><button type="button" class="handle" id="h-${r.id}" aria-label="Sor áthelyezése (húzd, vagy fel/le nyíl)" title="Húzd az áthelyezéshez"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></button><button type="button" class="dot" style="background:${color}" aria-label="Szín választása" title="Szín választása"></button>${kind==='inc'?'<button type="button" class="who" aria-label="Kinek a bevétele" title="Kattints: 1. fő / 2. fő / Közös"></button>':''}<input type="text" id="${kind}-n-${r.id}" aria-label="Megnevezés" placeholder="Tétel neve"></div></td>
+    tr.innerHTML=`<td><div class="namecell"><button type="button" class="handle" id="h-${r.id}" aria-label="Sor áthelyezése (húzd, vagy fel/le nyíl)" title="Húzd az áthelyezéshez"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></button><button type="button" class="dot" style="background:${color}" aria-label="Szín választása" title="Szín választása"></button><input type="text" id="${kind}-n-${r.id}" aria-label="Megnevezés" placeholder="Tétel neve"></div></td>
       <td class="c-plan"><input type="number" inputmode="numeric" min="0" step="1000" id="${kind}-p-${r.id}" aria-label="${isExp?'Tervezett összeg':'Havi összeg'}, Ft" placeholder="0"></td>
       ${isExp?`<td class="c-act"><input type="number" inputmode="numeric" min="0" step="1000" id="${kind}-a-${r.id}" aria-label="Tényleges összeg, Ft" placeholder="–"></td>
-      <td class="c-diff"></td>`:''}
+      <td class="c-diff"></td>`:`<td class="c-who" colspan="2"><button type="button" class="who" aria-label="Kinek a bevétele" title="Kattints: 1. fő / 2. fő / Közös"></button></td>`}
       <td class="c-del"><button class="del" type="button" aria-label="Sor törlése" title="Sor törlése">×</button></td>`;
     const [n,p,a]=tr.querySelectorAll('input'),dc=tr.querySelector('.c-diff');
     n.value=r.n;p.value=r.plan||'';if(a)a.value=has(r)?r.act:'';
