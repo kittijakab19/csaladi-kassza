@@ -471,6 +471,98 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 .sb{display:flex;flex-direction:column;gap:6px}
 .sb-h{display:flex;justify-content:space-between;font-size:13px}
 .sb-a .sb-h b{color:var(--kid)} .sb-b .sb-h b{color:var(--accent)}
+/* hamburger menü és mobil nézet */
+.menubtn,.menu-only{display:none!important}
+@media (max-width:700px){
+  body{padding-top:0;padding-bottom:40px}
+  .wrap{gap:16px}
+  .wrap>header{display:contents!important}
+  .topbar{position:sticky;top:0;z-index:18;flex-wrap:nowrap;align-items:center;gap:8px;margin-inline:-16px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .menubtn{display:inline-flex!important;align-items:center;gap:10px;min-width:0;height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:700;text-align:left}
+  .menubtn>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brg{display:grid;place-content:center;gap:5px;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .brg i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;transition:transform .15s,opacity .15s}
+  .topbar.open .brg i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .topbar.open .brg i:nth-child(2){opacity:0}
+  .topbar.open .brg i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .topbar .steps{display:none;position:absolute;left:16px;right:16px;top:calc(100% + 6px);flex-direction:column;flex-wrap:nowrap;gap:2px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(15,25,40,.28);max-height:calc(100vh - 90px);overflow-y:auto}
+  .topbar.open .steps{display:flex}
+  .steps .menu-only{display:flex!important;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+  .steps .step{flex:1;min-height:46px;padding:8px 12px;gap:12px;border-color:transparent;background:none;border-radius:10px;font-size:16px;text-align:left}
+  .steps .step.on{background:var(--accent-soft)}
+  .steps .menu-only .step{color:var(--ink);font-weight:600}
+  #syncBar{order:0;width:auto;flex:none;flex-wrap:nowrap;margin-left:auto}
+  #btnLogout{display:none}
+  .sync{padding:0 10px;font-size:12px;white-space:nowrap}
+  .top-main{flex-basis:100%}
+  .title-row{gap:10px}
+  .title-row h1{flex:1 0 100%}
+  .title-row .month{flex:1 0 100%;height:44px;justify-content:space-between}
+  .month .cur{font-size:15px}
+  .month .iconbtn{width:40px;height:38px;font-size:22px}
+  .title-row>.ghost{flex:1;justify-content:center}
+  .ghost,.add{height:40px}
+  .panel{padding:16px}
+  .wrap input:not([type=checkbox]):not([type=range]):not(.block-name),.wrap select{font-size:16px}
+  .wrap input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px;padding-inline:8px;text-align:left}
+  .handle{width:26px;height:40px}
+  button.dot{width:20px;height:20px}
+
+  /* a táblázatsorokból kártyák lesznek, nem kell oldalra húzni */
+  .wrap .tablewrap:has(table:not(.detail)){overflow:visible;margin:0;padding:0}
+  .wrap table:not(.detail):not(.ppl-t){display:block;min-width:0!important}
+  .wrap .tablewrap table:not(.detail)>thead{display:none}
+  .wrap .tablewrap table:not(.detail)>tbody,.wrap .tablewrap table:not(.detail)>tfoot{display:block}
+  .wrap .tablewrap table:not(.detail) td{display:block;width:auto;min-width:0;padding:0}
+  .wrap tr.drow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;padding:12px 0;border-top:1px solid var(--line)}
+  .wrap tbody>tr.drow:first-child{border-top:0;padding-top:4px}
+  .wrap tr.drow>td:first-child{grid-column:1/-1;padding-right:40px!important}
+  .wrap tr.drow>td.c-del{position:absolute;right:0;top:12px;display:flex;align-items:center;height:42px}
+  .wrap tbody>tr.drow:first-child>td.c-del{top:4px}
+  .wrap tr.drow>td.c-plan::before,.wrap tr.drow>td.c-act::before,.wrap tr.drow>td.c-diff::before,.wrap tr.drow>td.c-amt::before,.wrap tr.drow>td.c-date::before,.wrap tfoot td::before,.wrap .hist td[data-l]::before{display:block;margin-bottom:3px;font-size:11px;font-weight:600;color:var(--muted);text-align:left}
+  .wrap tr.drow>td.c-plan::before{content:"Terv"}
+  .wrap tr.drow>td.c-act::before{content:"Tény"}
+  .wrap tr.drow>td.c-diff::before{content:"Eltérés";text-align:right;margin-bottom:12px}
+  .wrap #incRows>tr.drow>td.c-plan,.wrap #view-megtakaritas tr.drow>td.c-plan{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+  .wrap #incRows td.c-plan::before,.wrap #view-megtakaritas tr.drow>td.c-plan::before{flex:1;margin:0;font-size:13px}
+  .wrap #incRows tr.drow>td.c-plan::before{content:"Havi összeg"}
+  .wrap #view-megtakaritas tr.drow>td.c-plan::before{content:"Jelenlegi összeg"}
+  .wrap #incRows td.c-plan input,.wrap #view-megtakaritas td.c-plan input{flex:0 0 60%;width:60%}
+  .wrap tfoot tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);padding-top:12px}
+  .wrap tfoot td{border:0!important}
+  .wrap tfoot td:first-child{grid-column:1/-1}
+  .wrap tfoot td:last-child{display:none!important}
+  .wrap tfoot td::before{text-align:right}
+  .wrap tfoot td:nth-child(2)::before{content:"Terv"}
+  .wrap tfoot td:nth-child(3)::before{content:"Tény"}
+  .wrap tfoot td.c-diff::before{content:"Eltérés"}
+  .wrap tfoot tr:has(#fIncP){display:flex;justify-content:space-between}
+  .wrap tfoot td#fIncP::before{content:none}
+  /* befektetések */
+  #view-megtakaritas .inv tr.drow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-megtakaritas tr.drow>td:first-child{padding-right:80px!important}
+  .inv tr.drow>td:nth-child(2)::before{content:"Befektetés napja"}
+  .inv tr.drow>td:nth-child(3)::before{content:"Betett összeg"}
+  .inv tr.drow>td:nth-child(4)::before{content:"Lejárat napja"}
+  .inv tr.drow>td:nth-child(5)::before{content:"Kivett összeg"}
+  .wrap .inv tr.drow>td.c-st{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-align:left}
+  .reinv{margin:0;font-size:13px;min-height:32px}
+  .reinv input{width:18px;height:18px}
+  .wrap tr.subrow:not([hidden]),.wrap tr.noterow:not([hidden]){display:block;padding-bottom:12px}
+  .wrap tr.grp{border-left:5px solid var(--grp);padding-left:10px!important}
+  .wrap tr.grp.drow{border-radius:0;background:color-mix(in srgb,var(--grp) 9%,transparent)}
+  .wrap tr.grp.drow td{background:none!important;box-shadow:none!important}
+  /* hónapok egyenlege */
+  .wrap .hist #histRows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:12px 8px;border-bottom:1px solid var(--line)}
+  .wrap .hist #histRows tr.sel{background:var(--accent-soft);border-radius:8px}
+  .wrap .hist #histRows td{border:0;text-align:left;font-size:13.5px;white-space:nowrap;background:none}
+  .wrap .hist #histRows td:first-child{grid-column:1/2;font-weight:700}
+  .wrap .hist #histRows td:nth-child(2){grid-column:2/4;text-align:right;color:var(--muted);font-size:12px}
+  .wrap .hist #histRows td:nth-child(2)::before{content:"Bevétel ";display:inline;font-weight:400}
+  .wrap .hist #histRows td:nth-child(n+3)::before{content:attr(data-l)}
+  .wrap .hist #histRows td:last-child,.wrap .hist #histRows td:last-child::before{text-align:right}
+}
+@media (max-width:350px){#view-megtakaritas .inv tr.drow{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -519,14 +611,16 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 </div>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:18px">
-    <div class="topbar">
-    <ol class="steps" aria-label="A kalkulátor lépései">
+    <div class="topbar" id="topbar">
+    <button class="menubtn" id="btnMenu" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Menü megnyitása"><span class="brg" aria-hidden="true"><i></i><i></i><i></i></span><span id="menuCur">Havi költségvetés</span></button>
+    <ol class="steps" id="mainMenu" aria-label="A kalkulátor lépései">
       <li><a class="step on" href="#koltsegvetes" data-v="koltsegvetes"><b>1</b>Havi költségvetés</a></li>
       <li><a class="step" href="#megtakaritas" data-v="megtakaritas"><b>2</b>Megtakarítás / befektetés</a></li>
       <li><a class="step" href="#babavaro" data-v="babavaro"><b>3</b>Babaváró</a></li>
       <li><a class="step" href="#csok" data-v="csok"><b>4</b>CSOK Plusz</a></li>
       <li><a class="step" href="#wekerle" data-v="wekerle"><b>5</b>Wekerle Plusz</a></li>
       <li><span class="step off"><b>6</b>Összesítő <small>· következik</small></span></li>
+      <li class="menu-only"><button class="step" id="menuLogout" type="button">Kilépés</button></li>
     </ol>
     <div class="toolbar" id="syncBar">
         <span class="sync" id="syncStatus" aria-live="polite">–</span>
@@ -1154,12 +1248,13 @@ window.__KASSZA_BOOT=function(){
       const a=inc.a-part('a')-own.a,b=inc.b-part('b')-own.b;
       return {inc:inc.a+inc.b+inc.k,a,b,t:T.any};
     };
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
     const rows=keys.map(k=>{const P=personsOf(state.months[k]);return {k,i:P.inc,ra:P.a,rb:P.b,b:P.a+P.b,t:P.t}});
     $('histA').textContent=pname('a')+' marad';$('histB').textContent=pname('b')+' marad';
     const hb=$('histRows');hb.innerHTML='';
     rows.slice().reverse().forEach(r=>{
       const tr=document.createElement('tr');if(r.k===state.sel)tr.className='sel';
-      tr.innerHTML=`<td>${labelOf(r.k)}</td><td>${ft(r.i)}</td><td class="${r.ra<0?'diff-bad':''}">${sft(r.ra)}</td><td class="${r.rb<0?'diff-bad':''}">${sft(r.rb)}</td><td class="${r.b<0?'diff-bad':'diff-good'}"><b>${sft(r.b)}</b></td>`;
+      tr.innerHTML=`<td>${labelOf(r.k)}</td><td data-l="Bevétel">${ft(r.i)}</td><td data-l="${esc(pname('a'))}" class="${r.ra<0?'diff-bad':''}">${sft(r.ra)}</td><td data-l="${esc(pname('b'))}" class="${r.rb<0?'diff-bad':''}">${sft(r.rb)}</td><td data-l="Összesen" class="${r.b<0?'diff-bad':'diff-good'}"><b>${sft(r.b)}</b></td>`;
       tr.addEventListener('click',()=>go(r.k));
       hb.appendChild(tr);
     });
@@ -1769,11 +1864,19 @@ window.__KASSZA_BOOT=function(){
     VIEWS.forEach(x=>{$('view-'+x).hidden=x!==v});
     document.querySelectorAll('.step[data-v]').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     $('lead').textContent=LEADS[v];
+    $('menuCur').textContent=document.querySelector('.step[data-v="'+v+'"]').lastChild.textContent;
     const b=v==='koltsegvetes';
     $('monthSw').hidden=!b;$('btnClearMonth').hidden=!b;$('btnPdf').hidden=!b;
     if(!b){showConfirm(false);if(v==='megtakaritas')renderPort();else if(v==='csok')renderCsok();else if(v==='wekerle')renderWek();else renderBaba()}
   }
-  window.addEventListener('hashchange',route);
+  window.addEventListener('hashchange',()=>{route();if(matchMedia('(max-width:700px)').matches)window.scrollTo(0,0)});
+  // hamburger menü (csak mobilon látszik)
+  const setMenu=o=>{$('topbar').classList.toggle('open',o);$('btnMenu').setAttribute('aria-expanded',o);$('btnMenu').setAttribute('aria-label',o?'Menü bezárása':'Menü megnyitása')};
+  $('btnMenu').addEventListener('click',()=>setMenu(!$('topbar').classList.contains('open')));
+  $('mainMenu').addEventListener('click',e=>{if(e.target.closest('a,button'))setMenu(false)});
+  $('menuLogout').addEventListener('click',()=>$('btnLogout').click());
+  document.addEventListener('click',e=>{if(!e.target.closest('#topbar'))setMenu(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('topbar').classList.contains('open')){setMenu(false);$('btnMenu').focus()}});
 
   const dfmt=new Intl.DateTimeFormat('hu-HU',{year:'numeric',month:'short',day:'numeric'});
   const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
