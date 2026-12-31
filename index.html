@@ -1893,7 +1893,7 @@ window.__KASSZA_BOOT=function(){
     $('lead').textContent=LEADS[v];
     $('menuCur').textContent=document.querySelector('.step[data-v="'+v+'"]').lastChild.textContent;
     const b=v==='koltsegvetes';
-    $('monthSw').hidden=!b;$('btnClearMonth').hidden=!b;$('btnPdf').hidden=!b;
+    $('monthSw').hidden=!b;$('btnClearMonth').hidden=!b;$('btnPdf').hidden=!b&&v!=='megtakaritas';$('btnPdf').title=b?'Az aktuális hónap letöltése PDF-ben':'Megtakarítások és befektetések letöltése PDF-ben';
     if(!b){showConfirm(false);if(v==='megtakaritas')renderPort();else if(v==='csok')renderCsok();else if(v==='wekerle')renderWek();else renderBaba()}
   }
   window.addEventListener('hashchange',()=>{route();if(matchMedia('(max-width:700px)').matches)window.scrollTo(0,0)});
@@ -2234,22 +2234,7 @@ window.__KASSZA_BOOT=function(){
     if(window.html2pdf)return Promise.resolve();
     return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)});
   }
-  function reportHtml(){
-    const mo=cur(),T=totals(mo),inc=T.inc,bal=T.inc-T.exp-T.loan-T.sav;
-    const e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const row=(r,kind)=>{const a=has(r),d=a?(+r.act||0)-(+r.plan||0):null;const good=d===null||d===0?'':((kind==='sav')===(d>0)?'#1B7A4B':'#B83A3A');
-      return `<tr><td>${e(r.n||'–')}</td><td class="n">${ft(+r.plan||0)}</td>${kind==='inc'?'':`<td class="n">${a?ft(+r.act||0):'–'}</td><td class="n" style="color:${good||'#5A6577'}">${d===null?'–':(d===0?'0 Ft':sft(d))}</td>`}</tr>`};
-    const table=(title,list,kind)=>{
-      const p=list.reduce((t,r)=>t+(+r.plan||0),0),f=list.filter(has),a=f.reduce((t,r)=>t+(+r.act||0),0);
-      return `<h3>${e(title)}</h3><table><thead><tr><th>Megnevezés</th><th class="n">${kind==='inc'?'Havi összeg':'Terv'}</th>${kind==='inc'?'':'<th class="n">Tény</th><th class="n">Eltérés</th>'}</tr></thead><tbody>${list.map(r=>row(r,kind)).join('')||`<tr><td colspan="4" style="color:#5A6577">Nincs tétel</td></tr>`}</tbody>
-        <tfoot><tr><td>Összesen</td><td class="n">${ft(p)}</td>${kind==='inc'?'':`<td class="n">${f.length?ft(a):'–'}</td><td></td>`}</tr></tfoot></table>`};
-    let blocks=table('Bevételek',mo.inc,'inc')+table('Közös kiadások',mo.exp,'exp');
-    lay().forEach(b=>{blocks+=table(bname(b),mo[b.id]||[],b.kind)});
-    const rate=inc>0?T.sav/inc*100:0;
-    const analysis=[...document.querySelectorAll('#hint .analysis li')].map(li=>`<li>${e(li.textContent)}</li>`).join('');
-    const today=new Date().toLocaleDateString('hu-HU');
-    return `<div class="rep">
-      <style>
+  const REP_CSS=`<style>
         .rep{font-family:"Instrument Sans","Helvetica Neue",Arial,sans-serif;color:#121A26;width:720px;padding:8px 4px;font-size:12px;line-height:1.45;background:#fff}
         .rep h1{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:26px;margin:0}
         .rep .sub{color:#5A6577;margin:2px 0 14px}
@@ -2266,7 +2251,67 @@ window.__KASSZA_BOOT=function(){
         .rep .n{text-align:right;white-space:nowrap}
         .rep ul{margin:4px 0 0;padding-left:16px;color:#3a4556}
         .rep .foot{margin-top:16px;color:#8a95a6;font-size:10px}
-      </style>
+        .rep tr.d td{border-bottom:1px solid #DDE2EA;padding-top:0;color:#5A6577;font-size:11px}
+        .rep tr.m td{border-bottom:0;font-weight:600}
+        .rep tr.m td.w{font-weight:400;white-space:nowrap}
+        .rep tbody.it{page-break-inside:avoid;break-inside:avoid}
+        .rep h3 .r{float:right}
+      </style>`;
+  // megtakarítás / befektetés PDF: minden tételnél leírja, mi a helyzet vele
+  function portReportHtml(){
+    computeGroups();calcPort();
+    const e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const nm=r=>e((r.n||'').trim()||'Névtelen'),D=iso=>iso?fd(iso):'nincs megadva',card=(l,v,c)=>`<div class="card" style="border-color:${c}"><span class="lbl">${l}</span><b style="color:${c}">${v}</b></div>`;
+    const note=r=>(r.note||'').trim()?`<br>Megjegyzés: ${e(r.note.trim())}`:'';
+    const counted=(bl,r)=>{const a=+r.amt||0,o=+r.out||0;if(bl.type!=='inv')return a;const st=invState(r);return st.k==='done'&&r.reinv?0:st.has&&o>0?o:a};
+    const state_=r=>{const st=invState(r);return st.k==='none'?'Nincs lejárata':st.k==='run'?'Még fut':r.reinv?'Visszaforgatva':'Lejárt'};
+    const story=r=>{
+      const st=invState(r),a=+r.amt||0,o=+r.out||0,ps=parentsOf(r),ks=kidsOf(r),t=[];
+      if(ps.length)t.push(`A pénz innen jött: ${ps.map(nm).join(' + ')}.`);
+      if(st.k==='none')t.push('Nincs megadva lejárat, ezért a betett összeggel, most elérhetőként számol.');
+      else if(st.k==='run')t.push(`Le van kötve, ${fd(r.end)} napján jár le (${untilText(daysUntil(r.end))}). `+(st.has&&o>0?`Ekkor várhatóan ${ft(o)} lesz elérhető.`:a>0?`A várható összeg nincs megadva, ezért a betett ${ft(a)} összeggel számol.`:'Az összege nincs megadva, ezért az összesenben nem szerepel.'));
+      else if(r.reinv)t.push(`Lejárt${st.has?`, a kivett összeg ${ft(o)}`:''}. ${ks.length?`Visszaforgatva ide: ${ks.map(nm).join(', ')}.`:'Vissza lett forgatva, de nincs megadva, hova.'} Az összesenben ezért külön nem számít.`);
+      else t.push(st.has?`Lejárt, a kivett ${ft(o)} most elérhető.`:`Lejárt, de a kivett összeg nincs beírva, ezért a betett ${ft(a)} összeggel számol.`);
+      const an=annual(r);if(an!==null)t.push(`Évi hozam kb. ${pctf.format(an*100)}%.`);
+      return t.join(' ')+note(r);
+    };
+    const blocks=port().blocks.map(bl=>{
+      const tot=bl.rows.reduce((t,r)=>t+counted(bl,r),0),head=`<h3><span class="r">${ft(tot)}</span>${e(bl.name||'Névtelen blokk')}</h3>`;
+      if(!bl.rows.length)return head+'<div class="sub">Nincs tétel ebben a blokkban.</div>';
+      if(bl.type!=='inv')return head+`<table><thead><tr><th>Megnevezés</th><th class="n">Jelenlegi összeg</th></tr></thead><tbody>${bl.rows.map(r=>`<tr><td>${nm(r)}${note(r)}</td><td class="n">${ft(+r.amt||0)}</td></tr>`).join('')}</tbody></table>`;
+      return head+`<table><thead><tr><th>Megnevezés</th><th>Befektetés napja</th><th>Lejárat napja</th><th class="n">Betett összeg</th><th class="n">Kivett / várható</th><th class="n">Hozam</th><th>Állapot</th></tr></thead>${treeOrder(bl.rows).map(r=>{
+        const a=+r.amt||0,o=+r.out||0,st=invState(r),g=a>0&&st.has?o-a:null;
+        return `<tbody class="it"><tr class="m"><td>${nm(r)}</td><td class="w">${D(r.start)}</td><td class="w">${D(r.end)}</td><td class="n w">${a>0?ft(a):'nincs megadva'}</td><td class="n w">${st.has?ft(o):'–'}</td><td class="n" style="color:${g===null||g===0?'#5A6577':g>0?'#1B7A4B':'#B83A3A'}">${g===null?'–':g===0?'0 Ft':sft(g)}</td><td>${state_(r)}</td></tr><tr class="d"><td colspan="7">${story(r)}</td></tr></tbody>`}).join('')}</table>`;
+    }).join('');
+    const up=allInv().filter(r=>invState(r).k==='run').sort((x,y)=>x.end<y.end?-1:1);
+    let cum=0;port().blocks.forEach(bl=>bl.rows.forEach(r=>{if(bl.type!=='inv'||invState(r).k!=='run')cum+=counted(bl,r)}));
+    const upT=up.length?`<h3>Mikor mennyi szabadul fel</h3><table><thead><tr><th>Mikor</th><th>Melyik befektetés</th><th class="n">Felszabaduló összeg</th><th class="n">Ekkor összesen elérhető</th></tr></thead><tbody><tr><td>Most</td><td>Ami már elérhető</td><td class="n">–</td><td class="n">${ft(cum)}</td></tr>${up.map(r=>{const v=counted({type:'inv'},r);cum+=v;return `<tr><td>${fd(r.end)}</td><td>${nm(r)}</td><td class="n">${v>0?ft(v):'nincs megadva'}</td><td class="n">${ft(cum)}</td></tr>`}).join('')}</tbody></table>`:'';
+    return `<div class="rep">${REP_CSS}
+      <h1>Családi Kassza · megtakarítás és befektetés</h1>
+      <div class="sub">Készült: ${new Date().toLocaleDateString('hu-HU')}</div>
+      <div class="sum">${card('Összesen',$('pTotal').textContent,'#A8501A')}${card('Elérhető most',$('pAvail').textContent,'#1B7A4B')}${card('Lekötve',$('pLocked').textContent,'#2B4C8C')}</div>
+      <ul><li><b>Összesen:</b> minden megtakarítás és befektetés; a még futóknál a lejáratkor várható összeg, ha meg van adva.</li><li><b>Elérhető most:</b> a megtakarítások, a lejárt (vissza nem forgatott) és a lejárat nélküli befektetések.</li><li><b>Lekötve:</b> a még futó befektetések betett összege, várható hozam nélkül.</li></ul>
+      ${blocks}
+      ${upT}
+      <div class="foot">Családi Kassza · megtakarítás és befektetés</div>
+    </div>`;
+  }
+  function reportHtml(){
+    const mo=cur(),T=totals(mo),inc=T.inc,bal=T.inc-T.exp-T.loan-T.sav;
+    const e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const row=(r,kind)=>{const a=has(r),d=a?(+r.act||0)-(+r.plan||0):null;const good=d===null||d===0?'':((kind==='sav')===(d>0)?'#1B7A4B':'#B83A3A');
+      return `<tr><td>${e(r.n||'–')}</td><td class="n">${ft(+r.plan||0)}</td>${kind==='inc'?'':`<td class="n">${a?ft(+r.act||0):'–'}</td><td class="n" style="color:${good||'#5A6577'}">${d===null?'–':(d===0?'0 Ft':sft(d))}</td>`}</tr>`};
+    const table=(title,list,kind)=>{
+      const p=list.reduce((t,r)=>t+(+r.plan||0),0),f=list.filter(has),a=f.reduce((t,r)=>t+(+r.act||0),0);
+      return `<h3>${e(title)}</h3><table><thead><tr><th>Megnevezés</th><th class="n">${kind==='inc'?'Havi összeg':'Terv'}</th>${kind==='inc'?'':'<th class="n">Tény</th><th class="n">Eltérés</th>'}</tr></thead><tbody>${list.map(r=>row(r,kind)).join('')||`<tr><td colspan="4" style="color:#5A6577">Nincs tétel</td></tr>`}</tbody>
+        <tfoot><tr><td>Összesen</td><td class="n">${ft(p)}</td>${kind==='inc'?'':`<td class="n">${f.length?ft(a):'–'}</td><td></td>`}</tr></tfoot></table>`};
+    let blocks=table('Bevételek',mo.inc,'inc')+table('Közös kiadások',mo.exp,'exp');
+    lay().forEach(b=>{blocks+=table(bname(b),mo[b.id]||[],b.kind)});
+    const rate=inc>0?T.sav/inc*100:0;
+    const analysis=[...document.querySelectorAll('#hint .analysis li')].map(li=>`<li>${e(li.textContent)}</li>`).join('');
+    const today=new Date().toLocaleDateString('hu-HU');
+    return `<div class="rep">
+      ${REP_CSS}
       <h1>Családi Kassza · havi költségvetés · ${e(labelOf(state.sel))}</h1>
       <div class="sub">Készült: ${today}</div>
       <div class="sum">
@@ -2284,10 +2329,10 @@ window.__KASSZA_BOOT=function(){
   }
   $('btnPdf').addEventListener('click',async()=>{
     const btn=$('btnPdf'),old=btn.textContent;btn.disabled=true;btn.textContent='PDF készül…';
-    const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;background:#fff';holder.innerHTML=reportHtml();document.body.appendChild(holder);
+    const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-10000px;top:0;background:#fff';const sav=!$('view-megtakaritas').hidden;holder.innerHTML=sav?portReportHtml():reportHtml();document.body.appendChild(holder);
     try{
       await loadPdfLib();
-      await window.html2pdf().set({margin:[10,10,12,10],filename:`csaladi-kassza-${state.sel}.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(holder.firstElementChild).save();
+      await window.html2pdf().set({margin:[10,10,12,10],filename:sav?`csaladi-kassza-megtakaritas-${todayISO()}.pdf`:`csaladi-kassza-${state.sel}.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(holder.firstElementChild).save();
     }catch(err){alert('Nem sikerült elkészíteni a PDF-et. Ellenőrizd az internetkapcsolatot, és próbáld újra.')}
     finally{holder.remove();btn.disabled=false;btn.textContent=old}
   });
