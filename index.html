@@ -512,35 +512,19 @@ details.more[open]>summary::before{transform:rotate(90deg)}
   .wrap .tablewrap:has(table:not(.detail)){overflow:visible;margin:0;padding:0}
   .wrap table:not(.detail):not(.ppl-t){display:block;min-width:0!important}
   .wrap .tablewrap table:not(.detail)>thead{display:none}
-  .wrap .tablewrap table:not(.detail)>tbody,.wrap .tablewrap table:not(.detail)>tfoot{display:block}
+  .wrap .tablewrap table:not(.detail)>tbody{display:block}
+  .wrap .tablewrap table:not(.detail)>tfoot{display:none}
   .wrap .tablewrap table:not(.detail) td{display:block;width:auto;min-width:0;padding:0}
-  .wrap tr.drow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;padding:12px 0;border-top:1px solid var(--line)}
-  .wrap tbody>tr.drow:first-child{border-top:0;padding-top:4px}
-  .wrap tr.drow>td:first-child{grid-column:1/-1;padding-right:40px!important}
-  .wrap tr.drow>td.c-del{position:absolute;right:0;top:12px;display:flex;align-items:center;height:42px}
-  .wrap tbody>tr.drow:first-child>td.c-del{top:4px}
-  .wrap tr.drow>td.c-plan::before,.wrap tr.drow>td.c-act::before,.wrap tr.drow>td.c-diff::before,.wrap tr.drow>td.c-amt::before,.wrap tr.drow>td.c-date::before,.wrap tfoot td::before,.wrap .hist td[data-l]::before{display:block;margin-bottom:3px;font-size:11px;font-weight:600;color:var(--muted);text-align:left}
+  .wrap tr.drow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative;padding:0;border-top:1px solid var(--line)}
+  .wrap tbody>tr.drow:first-child{border-top:0}
+  .wrap tr.drow>td:first-child{grid-column:1/-1;padding:0!important}
+  .wrap tr.drow>td.c-plan::before,.wrap tr.drow>td.c-act::before,.wrap tr.drow>td.c-diff::before,.wrap tr.drow>td.c-amt::before,.wrap tr.drow>td.c-date::before,.wrap .hist td[data-l]::before{display:block;margin-bottom:3px;font-size:11px;font-weight:600;color:var(--muted);text-align:left}
   .wrap tr.drow>td.c-plan::before{content:"Terv"}
   .wrap tr.drow>td.c-act::before{content:"Tény"}
-  .wrap tr.drow>td.c-diff::before{content:"Eltérés";text-align:right;margin-bottom:12px}
-  .wrap #view-megtakaritas tr.drow>td.c-plan{grid-column:1/-1;display:flex;align-items:center;gap:12px}
-  .wrap #view-megtakaritas tr.drow>td.c-plan::before{flex:1;margin:0;font-size:13px}
+  .wrap tr.drow>td.c-diff::before{content:"Eltérés";margin:0;font-size:13px}
   .wrap #incRows tr.drow>td.c-plan::before{content:"Havi összeg"}
   .wrap #view-megtakaritas tr.drow>td.c-plan::before{content:"Jelenlegi összeg"}
-  .wrap #view-megtakaritas td.c-plan input{flex:0 0 60%;width:60%}
-  .wrap tfoot tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);padding-top:12px}
-  .wrap tfoot td{border:0!important}
-  .wrap tfoot td:first-child{grid-column:1/-1}
-  .wrap tfoot td:last-child{display:none!important}
-  .wrap tfoot td::before{text-align:right}
-  .wrap tfoot td:nth-child(2)::before{content:"Terv"}
-  .wrap tfoot td:nth-child(3)::before{content:"Tény"}
-  .wrap tfoot td.c-diff::before{content:"Eltérés"}
-  .wrap tfoot tr:has(#fIncP){display:flex;justify-content:space-between}
-  .wrap tfoot td#fIncP::before{content:none}
   /* befektetések */
-  #view-megtakaritas .inv tr.drow{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #view-megtakaritas tr.drow>td:first-child{padding-right:80px!important}
   .inv tr.drow>td:nth-child(2)::before{content:"Befektetés napja"}
   .inv tr.drow>td:nth-child(3)::before{content:"Betett összeg"}
   .inv tr.drow>td:nth-child(4)::before{content:"Lejárat napja"}
@@ -550,7 +534,7 @@ details.more[open]>summary::before{transform:rotate(90deg)}
   .reinv input{width:18px;height:18px}
   .wrap tr.subrow:not([hidden]),.wrap tr.noterow:not([hidden]){display:block;padding-bottom:12px}
   .wrap tr.grp{border-left:5px solid var(--grp);padding-left:10px!important}
-  .wrap tr.grp.drow{border-radius:0;background:color-mix(in srgb,var(--grp) 9%,transparent)}
+  .wrap tr.grp.drow{border-radius:0}
   .wrap tr.grp.drow td{background:none!important;box-shadow:none!important}
   /* hónapok egyenlege */
   .wrap .hist #histRows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:12px 8px;border-bottom:1px solid var(--line)}
@@ -579,16 +563,56 @@ details.more[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:700px){
   #view-koltsegvetes .panel-head{gap:4px 10px}
   #view-koltsegvetes .panel-head h2{flex:1 0 100%}
-  #view-koltsegvetes .panel-head .block-title{flex:1 0 100%}
-  #view-koltsegvetes .panel-head .tot{flex:1;order:1;font-size:18px}
-  #view-koltsegvetes .panel-head .who{order:2}
+  #view-koltsegvetes .panel-head .block-title{flex:1 1 0}
+  #view-koltsegvetes .panel-head .tot{flex:1 0 100%;font-size:17px}
   #view-koltsegvetes .c-plan,#view-koltsegvetes .c-act,#view-koltsegvetes .c-diff,#view-koltsegvetes .c-who{width:auto}
-  #view-koltsegvetes .panel:not(.hist) tfoot td:first-child{padding-left:0}
-  #view-koltsegvetes .panel:not(.hist) tfoot td.num{padding-right:0}
-  #view-koltsegvetes tr.drow>td.c-who{grid-column:2/4;padding:0}
+  #view-koltsegvetes tr.drow>td.c-who{padding:0}
   #view-koltsegvetes tr.drow>td.c-who::before{content:"Kié";display:block;margin-bottom:3px;font-size:11px;font-weight:600;color:var(--muted)}
   #view-koltsegvetes td.c-who .who{height:42px;width:100%;max-width:none;font-size:14px}
-  #view-koltsegvetes tfoot td#fIncP+td{display:none}
+}
+/* mobil lista: egy tétel = egy sor, koppintásra nyílik ki a szerkesztése */
+.c-sum{display:none}
+@media (max-width:700px){
+  .lead{display:none}
+  .wrap .panel h2,.wrap input.block-name{font-size:18px}
+  .wrap .tablewrap table td.c-sum{display:block;grid-column:1/-1;order:-1}
+  .wrap tr.drow:not(.open)>td:not(.c-sum),.wrap tr.drow:not(.open)+tr.subrow,.wrap tr.drow:not(.open)+tr.noterow,.wrap tr.drow:not(.open)+tr.subrow+tr.noterow{display:none!important}
+  .mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;text-align:left;font-size:16px;line-height:1.3;color:var(--ink)}
+  .mrow .md{width:12px;height:12px;border-radius:4px;flex:none}
+  .mrow .mn,.mrow .mv{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mrow .mn{flex:1}
+  .mrow .mn b{font-weight:500;overflow-wrap:anywhere}
+  .mrow .mv{flex:none;text-align:right}
+  .mrow .mv b{font-weight:700;white-space:nowrap}
+  .mrow small{font-size:12.5px;color:var(--muted);font-weight:500}
+  .mrow small:empty{display:none}
+  .mrow small.diff-good{color:var(--good)} .mrow small.diff-bad{color:var(--bad)}
+  .mrow small.w-a{color:var(--kid)} .mrow small.w-b{color:var(--accent)}
+  .mrow::after{content:"";width:8px;height:8px;margin:0 3px 0 0;flex:none;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.6}
+  .mrow .mk{display:none}
+  tr.open .mrow::after,tr.open .mrow .mv,tr.open .mrow .mn small{display:none}
+  tr.open .mrow .md,tr.open .mrow .mn b{display:none}
+  tr.open .mrow .mn::before{content:"Tétel szerkesztése";font-size:15px;font-weight:700}
+  .wrap tr.drow.open td{opacity:1!important}
+  tr.open .mrow .mk{display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600}
+  .wrap tr.drow.open,.wrap tr.drow.open+tr.subrow,.wrap tr.drow.open+tr.noterow,.wrap tr.drow.open+tr.subrow+tr.noterow{margin-inline:-16px;padding-inline:16px!important;background:var(--accent-soft)}
+  .wrap tr.drow.open{padding-bottom:12px}
+  .wrap tr.drow.open input[type=number]{text-align:left}
+  .wrap tr.drow.open input:not([type=checkbox]){height:46px;background:var(--surface)}
+  .wrap tr.drow.open>td.c-diff{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:16px}
+  .wrap #view-megtakaritas tr.drow.open>td.c-plan{grid-column:1/-1}
+  #view-koltsegvetes tr.drow td.c-who .who{height:46px;border-radius:8px}
+  .wrap .tablewrap table:not(.detail) tr.drow.open>td.c-del{grid-column:1/-1;width:auto!important;min-width:0;display:flex;flex-direction:row-reverse;justify-content:space-between;gap:8px}
+  .wrap td.c-del .del,.wrap td.c-del .infobtn{width:auto;height:40px;padding:0 14px;margin:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:0}
+  .wrap td.c-del .del::after{content:"Tétel törlése";font:600 13px var(--body);color:var(--bad)}
+  .wrap td.c-del .infobtn::after{content:"Megjegyzés";font:600 13px var(--body);color:var(--ink)}
+  .wrap tr.child td:first-child .namecell{padding-left:0}
+  .wrap tr.child td:first-child .namecell::before{content:none}
+  .panel-head .tot .sl{display:none}
+  .panel-head .tot .tp{margin-right:14px}
+  .panel-head .tot .tp::before,.panel-head .tot .ta::before{font:500 13px var(--body);color:var(--muted)}
+  .panel-head .tot .tp::before{content:"terv "}
+  .panel-head .tot .ta::before{content:"tény "}
 }
 </style>
 </head>
@@ -1096,6 +1120,24 @@ window.__KASSZA_BOOT=function(){
     return {t:sft(d),c:(lowerIsBetter(kind)?d<0:d>0)?'diff-good':'diff-bad'};
   }
 
+  // mobilon minden tétel egy sor: név balra, összeg jobbra; koppintásra nyílnak ki a mezők (gépen nem látszik)
+  let openRow=null;
+  function mobRow(tr,r,info){
+    const td=document.createElement('td');td.className='c-sum';
+    td.innerHTML='<button type="button" class="mrow"><i class="md"></i><span class="mn"><b></b><small></small></span><span class="mv num"><b></b><small></small></span><span class="mk">Kész</span></button>';
+    const btn=td.firstChild,[n,sm,v,vs]=td.querySelectorAll('b,small');
+    const paint=()=>{const x=info();td.querySelector('.md').style.background=x.c||'';td.querySelector('.md').hidden=!x.c;n.textContent=x.n||'Névtelen';sm.textContent=x.s||'';sm.className=x.sc||'';v.textContent=x.v;v.className=x.vc||'';vs.textContent=x.vs||''};
+    const set=o=>{tr.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+    tr._paint=paint;tr._set=set;paint();set(openRow!==null&&openRow===r.id);
+    btn.addEventListener('click',()=>{
+      const o=!tr.classList.contains('open'),y=tr.getBoundingClientRect().top;
+      document.querySelectorAll('tr.drow.open').forEach(t=>t._set&&t._set(false));
+      set(o);openRow=o?r.id:null;
+      window.scrollBy(0,tr.getBoundingClientRect().top-y);
+    });
+    tr.addEventListener('input',paint);tr.addEventListener('click',paint);
+    tr.appendChild(td);
+  }
   function rowEl(list,r,i,kind){
     const tr=document.createElement('tr');
     const color=colorOf(r,i,kind);
@@ -1118,6 +1160,12 @@ window.__KASSZA_BOOT=function(){
       wb.addEventListener('click',()=>{const w=incWho(r,i);r.who=w==='a'?'b':w==='b'?'k':'a';paint();touch()})}}
     const dot=tr.querySelector('.dot');
     dot.addEventListener('click',e=>{e.stopPropagation();openPicker(dot,r)});
+    mobRow(tr,r,()=>{
+      const c=dot.style.background;
+      if(kind==='inc'){const w=incWho(r,i);return {c,n:r.n,s:w==='k'?'Közös':pname(w),sc:'w-'+w,v:ft(+r.plan||0)}}
+      const x=diffInfo(r,kind),h=has(r);
+      return {c,n:r.n,s:h?'Eltérés: '+x.t:'még nincs tény beírva',sc:h?x.c:'',v:h?ft(+r.act||0):'–',vs:'terv '+ft(+r.plan||0)};
+    });
     return tr;
   }
   function renderRows(){
@@ -1319,7 +1367,7 @@ window.__KASSZA_BOOT=function(){
     picker.innerHTML=PAL.map(([c,n])=>`<button type="button" class="sw-btn" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
     picker.querySelectorAll('.sw-btn').forEach(b=>{
       if(r.c===b.dataset.c) b.setAttribute('aria-pressed','true');
-      b.addEventListener('click',e=>{e.stopPropagation();r.c=b.dataset.c;btn.style.background=r.c;closePicker();touch();calcPort()});
+      b.addEventListener('click',e=>{e.stopPropagation();r.c=b.dataset.c;btn.style.background=r.c;{const t=btn.closest('tr');if(t&&t._paint)t._paint()}closePicker();touch();calcPort()});
     });
     picker.hidden=false;
     const br=btn.getBoundingClientRect(),pw=picker.offsetWidth;
@@ -1334,8 +1382,8 @@ window.__KASSZA_BOOT=function(){
   function go(k){showConfirm(false);ensure(k);state.sel=k;save();renderRows();calc()}
   $('prevM').addEventListener('click',()=>go(shift(state.sel,-1)));
   $('nextM').addEventListener('click',()=>go(shift(state.sel,1)));
-  $('addInc').addEventListener('click',()=>{cur().inc.push({id:++uid,n:'Új bevétel',plan:0,act:null});renderRows();touch();$(`inc-n-${uid}`).select()});
-  $('addExp').addEventListener('click',()=>{cur().exp.push({id:++uid,n:'Új kiadás',plan:0,act:null});renderRows();touch();$(`exp-n-${uid}`).select()});
+  $('addInc').addEventListener('click',()=>{cur().inc.push({id:++uid,n:'Új bevétel',plan:0,act:null});openRow=uid;renderRows();touch();$(`inc-n-${uid}`).select()});
+  $('addExp').addEventListener('click',()=>{cur().exp.push({id:++uid,n:'Új kiadás',plan:0,act:null});openRow=uid;renderRows();touch();$(`exp-n-${uid}`).select()});
   function showConfirm(on){$('confirmBar').hidden=!on}
   $('btnClearMonth').addEventListener('click',()=>{$('confirmText').textContent=`Biztosan törlöd a(z) ${labelOf(state.sel)} összes számát? A megnevezések megmaradnak.`;showConfirm(true);$('confirmNo').focus()});
   $('confirmNo').addEventListener('click',()=>showConfirm(false));
@@ -1413,7 +1461,7 @@ window.__KASSZA_BOOT=function(){
       list.forEach((r,i)=>tb.appendChild(rowEl(list,r,i,b.kind)));
       const ft_=sec.querySelectorAll('tfoot td');
       blockEls[b.id]={tot:sec.querySelector('.tot'),P:ft_[1],A:ft_[2],D:ft_[3]};
-      sec.querySelector('[data-act="add"]').addEventListener('click',()=>{list.push({id:++uid,n:'Új tétel',plan:0,act:null});renderRows();touch();$(`${b.kind}-n-${uid}`).select()});
+      sec.querySelector('[data-act="add"]').addEventListener('click',()=>{list.push({id:++uid,n:'Új tétel',plan:0,act:null});openRow=uid;renderRows();touch();$(`${b.kind}-n-${uid}`).select()});
       const cf=sec.querySelector('[data-act="confirm"]');
       sec.querySelector('[data-act="del"]').addEventListener('click',()=>{cf.hidden=false;cf.querySelector('[data-act="no"]').focus()});
       cf.querySelector('[data-act="no"]').addEventListener('click',()=>{cf.hidden=true});
@@ -1988,7 +2036,7 @@ window.__KASSZA_BOOT=function(){
     (bl.type==='inv'?treeOrder(bl.rows):bl.rows).forEach(r=>bl.type==='inv'?invRow(tb,bl,r):savRow(tb,bl,r));
     sec.querySelector('[data-act="add"]').addEventListener('click',()=>{
       const r=bl.type==='inv'?{id:uidp(),n:'Új befektetés',start:todayISO(),amt:0,end:'',out:null}:{id:uidp(),n:'Új megtakarítás',amt:0};
-      bl.rows.push(r);touchPort();renderPort();const el=$('pn-'+r.id);if(el)el.select();
+      bl.rows.push(r);openRow=r.id;touchPort();renderPort();const el=$('pn-'+r.id);if(el)el.select();
     });
     const cf=sec.querySelector('[data-act="confirm"]');
     sec.querySelector('[data-act="del"]').addEventListener('click',()=>{cf.hidden=false;cf.querySelector('[data-act="no"]').focus()});
@@ -2020,7 +2068,7 @@ window.__KASSZA_BOOT=function(){
     const [n,a]=tr.querySelectorAll('input');n.value=r.n;a.value=r.amt||'';
     n.addEventListener('input',()=>{r.n=n.value;touchPort()});
     a.addEventListener('input',()=>{r.amt=num(a.value);touchPort()});
-    tr.lastElementChild.append(noteBtn(tr,r,3),delBtn(bl,r));tb.appendChild(tr);tb.appendChild(tr._note);
+    tr.lastElementChild.append(noteBtn(tr,r,3),delBtn(bl,r));mobRow(tr,r,()=>({n:r.n,s:(r.note||'').trim(),v:ft(+r.amt||0)}));tb.appendChild(tr);tb.appendChild(tr._note);
     sortable(tr,bl.rows,r,null,()=>{touchPort();renderPort()});
   }
   function invRow(tb,bl,r){
@@ -2046,6 +2094,13 @@ window.__KASSZA_BOOT=function(){
       if(stripe)[tr,sub,tr._note].forEach(n=>{n.classList.add('grp');n.style.setProperty('--grp',stripe);if(g.in2){n.classList.add('grp2');n.style.setProperty('--grp2',g.in2)}});
       if(g.own){tr.style.setProperty('--own',g.own);sub.style.setProperty('--own',g.own)}
       if(g.depth){[tr,sub,tr._note].forEach(n=>n.style.setProperty('--depth',g.depth));tr.classList.add('child')}}
+    mobRow(tr,r,()=>{
+      const st=invState(r),a=+r.amt||0,o=+r.out||0,g=grpOf.get(r.id)||{},n=(g.depth?'↳ ':'')+(r.n||'Névtelen'),none='összeg nincs megadva';
+      if(st.k==='none')return {n,s:'Nincs lejárata',v:a>0?ft(a):'–',vs:a>0?'':none};
+      if(st.k==='run')return {n,s:'Lejár: '+fd(r.end),v:a>0?ft(a):st.has?ft(o):'–',vs:st.has?(a>0?'várható '+ft(o):'várható'):a>0?'':none};
+      if(r.reinv){const ks=kidsOf(r);return {n,s:'Visszaforgatva'+(ks.length?' → '+ks.map(x=>x.n||'Névtelen').join(', '):''),v:st.has?ft(o):ft(a)}}
+      return {n,s:'Lejárt: '+fd(r.end),v:st.has?ft(o):a>0?ft(a):'–',vs:st.has?(a>0?'hozam '+sft(o-a):''):'kivett összeg hiányzik'};
+    });
     tb.appendChild(tr);tb.appendChild(sub);tb.appendChild(tr._note);upd();
     tr._sub=sub;sortable(tr,bl.rows,r,null,()=>{touchPort();renderPort()});
   }
@@ -2094,7 +2149,7 @@ window.__KASSZA_BOOT=function(){
     btn.textContent='+ Új sor ide';
     btn.addEventListener('click',()=>{
       const bl=port().blocks.find(b=>b.rows.includes(r));
-      const nr={id:uidp(),n:'',start:r.end||todayISO(),amt:0,end:'',out:null,parents:[r.id]};
+      const nr={id:uidp(),n:'',start:r.end||todayISO(),amt:0,end:'',out:null,parents:[r.id]};openRow=nr.id;
       bl.rows.splice(bl.rows.indexOf(r)+1,0,nr);reinvEdit.delete(r.id);touchPort();renderPort();const el=$('pn-'+nr.id);if(el)el.focus();
     });
     box.appendChild(btn);
